@@ -425,8 +425,9 @@ static void do_report(void)
     size_t   po = 0;
     sensor_fault_flags = 0;
 
-    /* Priority stack: SHTx (SHT3x/SHTC3) owns temp+RH; BMx280 owns pressure and
-     * fills temp (and, on a BME280, RH) when no SHTx is present. Packed in
+    /* Priority stack: SHTx (SHT4x/SHT3x/SHTC3) owns temp+RH; the MS5607 (else
+     * a BMx280) owns pressure and fills temp (and a BME280, RH) when no SHTx
+     * is present. Packed in
      * mask-bit order: TEMP(0), RH(1), PRESS(2).                              */
     int16_t  temp; uint16_t rh; uint32_t pa; int16_t temp_delta = 0;
     uint8_t  env = env_read(&temp, &rh, &pa, &temp_delta);
@@ -888,7 +889,9 @@ int main(void)
     twi_init();
     hal_led_blink(2, 100);
 
-    bme280_init();                          /* soft-fail: retried per-read   */
+    ms5607_init();                          /* first: it claims 0x76 before  */
+    bme280_init();                          /* the Bosch probe. Both soft-fail
+                                               and are retried per-read.     */
     uint8_t as_ok = (as3935_init() == 0);
     if (!as_ok) { hal_delay_ms(50); as_ok = (as3935_init() == 0); }
     if (!as_ok) {

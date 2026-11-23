@@ -68,8 +68,9 @@ Hardware context you must not violate (from `hardware/boards/board-a-core.md`):
   job. Watch the `ltg_stats` diagnostic triple (strikes/disturbers/noise) in
   readings to see what the sensor is actually experiencing. `AS3935_TUNING_CAP`
   is bench-only: antenna resonance must hit 500 kHz ±3.5 %.
-- **Temperature**: `SHTC3_TEMP_OFFSET_X100` (OTA, TLV 0x04) for the reported
-  reading; `MCU_TEMP_OFFSET_X100` for the internal sensor that gates charging —
+- **Temperature**: `SHTC3_TEMP_OFFSET_X100` (OTA, TLV 0x04; the name predates
+  the SHT40, and it is added to whichever sensor supplies `temp_c`) for the
+  reported reading; `MCU_TEMP_OFFSET_X100` for the internal sensor that gates charging —
   bench-check the latter near 0 °C, it protects the battery. **The conversion
   itself was wrong until 2026-10-31**: the factory calibration is defined
   against a *10-bit* reading and the code fed it the raw 12-bit result scaled
@@ -161,8 +162,16 @@ boot (by design, self-healing; just re-send any OTA tweaks).
    coordinator's log (fw version, reset cause, boot count).
 2. First boot burns the E220 NVRAM — verify `radio_nvram_ok=1` in the *second*
    boot's STATUS.
-3. I2C scan sanity: SHTC3 + BME280 values appear in the first READING; if
-   flags bit5 is set, check Board B harness and the pull-up total.
+3. Sensor sanity: Board B rev0's SHT40 (0x44) and MS5607 (0x76) give
+   temp, RH and pressure in the first READING; if flags bit5 is set, check
+   the Board B harness and the pull-up total. Bench the maths first with
+   `make check` (host cc): MS5607 against TE's worked example and a
+   second-order sweep, AN520's CRC-4 vector, the SHT4x conversion.
+   The sensors are never power-gated, so a slave left holding SDA low (a
+   reset mid-read) would cost ~330 uA through the 10 k pull-up for good;
+   `twi_init()` clocks the bus free at every boot and after any I2C timeout
+   or bus error. If the sleep current is ~0.3 mA high, meter SDA and SCL at
+   idle first: both should sit at VBAT.
 4. AS3935 antenna tune: temporarily set `AS3935_TUNING_CAP` candidates and use
    a scope/counter on the IRQ pin with `DISP_LCO` (see as3935.c register notes)
    — target 500 kHz ± 3.5 % (divided by LCO_FDIV, default ÷16 → 31.25 kHz).

@@ -66,9 +66,9 @@ Payload: `u16 field_mask`, then only the present fields, packed in bit order:
 
 | bit | field | encoding | notes |
 |---|---|---|---|
-| 0 | temp_c | i16 ×100 | SHTC3, after leaf-side offset/slope calibration |
-| 1 | rh | u16 ×100 | SHTC3 |
-| 2 | pressure_pa | u32 | BME280, station pressure (not MSL-reduced — server's job) |
+| 0 | temp_c | i16 ×100 | SHTx (SHT40 on Board B rev0; SHT3x/SHTC3 also read), after leaf-side offset calibration; falls back to the pressure sensor's temperature when no SHTx answers |
+| 1 | rh | u16 ×100 | SHTx; a BME280 on Board B's J5 fallback pads if no SHTx answers |
+| 2 | pressure_pa | u32 | MS5607 (Board B rev0 U2), else a BMx280 on J5; station pressure (not MSL-reduced — server's job) |
 | 3 | wind_avg | u16 cm/s | mean over the report interval, leaf-calibrated (m/s-per-Hz knob) |
 | 4 | wind_gust | u16 cm/s | max WIND_GATE_S-second bucket in the interval |
 | 5 | wind_dir | u16 deg ×10 | from vane LUT; absent when flags bit4 set |
@@ -80,7 +80,7 @@ Payload: `u16 field_mask`, then only the present fields, packed in bit order:
 | 11 | vane_adc | u16 | raw 12-bit ADC — diagnostic, sent when verbose knob on. **This is how you calibrate the vane LUT remotely.** |
 | 12 | mcu_temp_c | i16 ×100 | internal sensor; the charge-inhibit policy input, sent verbose |
 | 13 | ltg_stats | u8×3 | strikes / disturbers / noise events since last reading |
-| 14 | temp_delta_c | i16 ×100 | **sensor cross-check**: SHTx temp *minus* BMx280 temp, sent only when BOTH answered. Present whenever \|delta\| ≥ the leaf's divergence threshold, and additionally while the verbose knob is on. See below. |
+| 14 | temp_delta_c | i16 ×100 | **sensor cross-check**: SHTx temp *minus* the pressure sensor's temp (MS5607, else BMx280), sent only when BOTH answered. Present whenever \|delta\| ≥ the leaf's divergence threshold, and additionally while the verbose knob is on. See below. |
 | 15 | wind_diag | u8 gates_hit · u8 max_gap_s · u16 anom_s · u16 max_events_s | **verbose only.** Why the wind numbers look the way they do. `gates_hit` = completed 10 s gates that saw a closure, so a real spread-out wind is distinguishable from everything landing in one gate. `max_gap_s` = worst seconds the main loop fell behind its per-second catch-up; above 1 means closures were credited to whichever gate the first catch-up tick was in. `anom_s` = seconds whose raw event count exceeded `ANEMO_MAX_EVENTS_PER_S` and were discarded — with the counter in hardware there is no per-edge timing left to debounce with, so this IS the bounce guard, and it should read 0. `max_events_s` = largest one-second raw event count, which is also how you confirm `ANEMO_EVENTS_PER_CLOSURE` against a known hand speed. Added 2026-11-06; the first two fields predate the move to hardware counting and the last two replaced `rej_edges`/`edge_gap_max`, which measured an ISR that production no longer uses.
 
 Wind avg is engineering units but rain is raw counts — asymmetric on purpose: wind is
@@ -88,17 +88,18 @@ instantaneous (nothing accumulates, loss loses nothing), rain is cumulative (a c
 survives packet loss; a pre-computed delta doesn't).
 
 **Bit 14, the temperature cross-check.** Board B can carry two devices that measure
-temperature — an SHTx and a BMx280 — and `env_read()`'s priority stack hands `temp_c`
-to the SHTx whenever it answers, discarding the BMx280's reading. That is the right
-default (the SHTx is the better instrument and is CRC-checked) but it means a
-*drifting yet responsive* SHTx silently outranks a healthy BME280, with nothing
+temperature — an SHTx and the pressure sensor (rev0: SHT40 and MS5607; or a BMx280 on
+the J5 fallback pads) — and `env_read()`'s priority stack hands `temp_c` to the SHTx
+whenever it answers, discarding the other reading. That is the right default (the SHTx
+is the better instrument and is CRC-checked) but it means a *drifting yet responsive*
+SHTx silently outranks a healthy second sensor, with nothing
 anywhere recording the disagreement. Bit 14 closes that hole: the leaf already has
 both numbers in hand, so it ships the signed difference.
 
 Absence of the bit is not "they agree" — it also covers *only one sensor present*,
 which is the common case on a Board-B-less leaf. Presence of the bit outside verbose
 mode IS the alarm; the value tells you which way and by how much. Sign convention is
-SHTx − BMx280, so a positive delta means the reported `temp_c` reads high relative to
+SHTx − MS5607 (or BMx280), so a positive delta means the reported `temp_c` reads high relative to
 the cross-check. It is packed last, at the highest mask bit, so a coordinator built
 before this bit existed ignores it and mis-parses nothing: the unknown field lands at
 the tail of the payload and is never reached.

@@ -165,7 +165,16 @@ flash: $(BUILD)/$(TARGET).hex
 #   Verify what's on the part:
 #     pymcuprog read -t uart -u $(PORT) -d $(MCU) -m fuses
 
+# Host-side check of the pure sensor maths (MS5607 compensation against the
+# datasheet example and a double-precision sweep, AN520 CRC-4, SHT4x
+# conversion). Uses the host's cc, not avr-gcc.
+HOSTCC ?= cc
+check: | $(BUILD)
+	$(HOSTCC) -std=gnu11 -Wall -Wextra -O2 -DSENSORS_HOST_TEST -Isrc \
+	    test/sensors_math_check.c src/sensors.c -o $(BUILD)/sensors_math_check
+	$(BUILD)/sensors_math_check
+
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: all size flash clean
+.PHONY: all size flash check clean

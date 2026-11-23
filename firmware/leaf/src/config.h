@@ -265,7 +265,9 @@ typedef struct { uint16_t adc; uint16_t deg_x10; } vane_entry_t;
 #define VANE_ADC_SAMPLES 8           /* [C] median-of-N per read              */
 
 /* ================= temperature / humidity =============================== */
-#define SHTC3_TEMP_OFFSET_X100  0    /* [E 0x04][B] added to SHTC3 °C ×100.
+#define SHTC3_TEMP_OFFSET_X100  0    /* [E 0x04][B] added to every temp
+                                        source's °C ×100 (SHT40 on Board B
+                                        rev0; the name predates it).
                                         Calibrate against a reference
                                         thermometer inside the screen.        */
 #define MCU_TEMP_OFFSET_X100    0    /* [B] trim for the internal sensor that
@@ -274,15 +276,21 @@ typedef struct { uint16_t adc; uint16_t deg_x10; } vane_entry_t;
 
 /* Cross-check between the two temperature sources, when Board B carries both.
  * env_read()'s priority stack gives temp_c to the SHTx whenever it answers and
- * throws the BMx280's reading away — right by default (better part, and CRC'd)
- * but it means a drifting-yet-responsive SHTx silently beats a healthy BME280.
- * Both numbers are already in hand, so the leaf ships the signed difference
- * (SHTx - BMx280) when it gets large, on reading mask bit 14.
+ * throws the pressure sensor's reading away — right by default (better part,
+ * and CRC'd) but it means a drifting-yet-responsive SHTx silently beats a
+ * healthy second sensor. Both numbers are already in hand, so the leaf ships
+ * the signed difference (SHTx - MS5607, or - BMx280 on the J5 fallback) when
+ * it gets large, on reading mask bit 14.
  *
  * 3.00 °C [C]: comfortably outside the two parts' combined spec error — SHTC3
  * ±0.2 °C typ / ±0.8 worst, BME280 ±0.5 typ / ±1.0 worst, so ~1.8 °C even if
- * both are at their limits and opposite — while still tight enough to catch a
- * part that has actually gone wrong. Lower it and normal part-to-part spread
+ * both are at their limits and opposite. Board B rev0's pair is looser: the
+ * MS5607's own temperature is ±0.8 °C at 25 °C, ±2.0 °C over -20..85 and
+ * ±4.0 °C over -40..85 (datasheet 03/2024), the SHT40 ±0.2 typ / ±0.4 max.
+ * So 3.00 stays clear of spec error down to -20 °C; below that a worst-case
+ * pair could cross it without a fault. Its die also sits off the tongue, on
+ * the board, so a sun- or PMS-warmed board shows up here too. The threshold
+ * is still tight enough to catch a part that has actually gone wrong. Lower it and normal part-to-part spread
  * starts crying wolf; raise it much and you stop catching slow drift.
  * Not OTA-settable: it is a fault threshold, not a calibration, and the
  * verbose knob already streams the raw delta when you want to watch it.      */

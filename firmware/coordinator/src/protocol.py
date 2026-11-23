@@ -39,7 +39,7 @@ _READING_FIELDS = (
     ("vane_adc", "<H", 1),
     ("mcu_temp_c", "<h", 0.01),
     ("ltg_stats", "3B", 1),
-    ("temp_delta_c", "<h", 0.01),     # SHTx minus BMx280; sensor cross-check
+    ("temp_delta_c", "<h", 0.01),     # SHTx minus MS5607/BMx280; sensor cross-check
     # bit 15, verbose only: (gates_hit, max_gap_s, rej_edges). Why the wind
     # numbers look the way they do — how many 10 s gates saw a closure,
     # whether the main loop ever fell behind enough to dump several seconds

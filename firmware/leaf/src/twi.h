@@ -1,7 +1,9 @@
 /* twi.h — blocking TWI0 master, 100 kHz. Bus pull-ups live on Board B and
  * are powered whenever the leaf is (VBAT rail) — no gating dance needed.
  * All ops return 0 on success, nonzero on NACK/timeout; callers set the
- * I2C-fault flag rather than retrying forever.                              */
+ * I2C-fault flag rather than retrying forever. twi_init() (and any timeout,
+ * arbitration loss or bus error) first clocks the bus free of a slave left
+ * holding SDA low — see bus_recover() in twi.c.                             */
 #ifndef FORSYTH_TWI_H
 #define FORSYTH_TWI_H
 

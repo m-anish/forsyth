@@ -161,7 +161,7 @@ def _handle_frame(radio, up, payload, rssi):
         # on. Worth a line of its own either way: outside verbose this is a
         # fault report, not a diagnostic (PROTOCOL.md reading bit 14).
         if "temp_delta_c" in msg:
-            print("   sensor cross-check: SHTx-BMx280 = %+.2f C%s"
+            print("   sensor cross-check: SHTx-baro = %+.2f C%s"
                   % (msg["temp_delta_c"],
                      "  <-- DIVERGED"
                      if abs(msg["temp_delta_c"]) >= protocol.TEMP_DIVERGE_C
