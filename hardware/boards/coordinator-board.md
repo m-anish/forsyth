@@ -30,6 +30,12 @@ the board's USB-C (now 16-pin) for flashing, console and JTAG, BOOT/RESET button
 fallback header. The Core1262 is now soldered flat by its castellated pads (U12) instead of
 plugging into two header rows. Same GPIO map (§3), so firmware is unchanged.
 
+**Solder, bring-up and test:** [coordinator-bringup.md](coordinator-bringup.md), with a
+printable A4 copy to tick off at the bench, [coordinator-bringup.pdf](coordinator-bringup.pdf)
+(rebuilt by `hardware/boards/guides/`). It covers the soldering order, staged power-up,
+first flash, E220 and LTE bring-up and the full-system test, with a sign-off per stage. It
+was written 2026-11-22 against the unordered design.
+
 Designators as drawn: U13 ESP32-S3-WROOM-1-N8R2, U18 E220 (Anish's starred MESHNODES T30D+T22D footprint, through-hole), U12 Core1262 (castellated), U6 W5500
 module (EasyEDA `W5500_MODULE`, 25 × 23 mm, 2 × 6), U8 DS3231 ZS-042 module (Anish's starred EasyEDA part, through-hole; only its 4-pin side, pins 7–10, is wired), H9 OLED, H10 spare
 GPIO, BT1 dual 18650 holder (MYOUNG BH-18650-2J, cells in parallel, both + at one end), U9 3.81 mm terminal for

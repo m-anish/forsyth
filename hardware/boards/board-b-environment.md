@@ -200,7 +200,8 @@ bottom └───────────────────────�
 | PMS7003 | PMS5003 | J4, on its stock PicoBlade cable; leave J3 off |
 | | PMSA003 | same 2x5 1.27 mm connector as the PMS7003 but a smaller body; on a cable to J3, untested |
 
-Firmware auto-detects by I2C scan (architecture §7). The MS5607 needs its own driver.
+Firmware auto-detects by I2C scan (architecture §7). The leaf reads the SHT4x and the MS5607
+(2026-11-22); the MS5611 alternate needs different compensation constants and would read wrong.
 
 ## 8. Board BOM
 
@@ -235,6 +236,14 @@ Build notes (rev0 layout):
 
 ## 9. Bring-up checklist
 
+The full bench procedure for rev0 is in [board-b-bringup.md](board-b-bringup.md), printed
+as [board-b-bringup.pdf](board-b-bringup.pdf): A4, a tick box for every step, write-in boxes
+with expected values, a sign-off per stage, and board and cable drawings from the gerbers.
+It covers incoming inspection, hand-soldering J1 to J3, crimping the ENV cable, box pigtail
+and lightning lead, staged power-up, and the sensor tests with a MicroPython bench script.
+Edit the .md and rebuild with `python3 hardware/boards/guides/build.py board-b-bringup`.
+The list below is the summary.
+
 1. Harness to a bench Board A; I2C scan. Expect 0x44 (SHT4x), 0x76 (MS5607), plus the
    AS3935's address when the DFRobot module is plugged into J2.
 2. SHT4x vs a reference thermometer, before and after the PMS7003 has run for 30 s:
@@ -254,8 +263,9 @@ Build notes (rev0 layout):
 - Check pin 1 of the PMS5003's PicoBlade cable against J4 before plugging it in.
 - Make the lightning cable: PH 5-pin at J2, Gravity 4-pin (`+ - C D`) plus the IRQ wire at
   the module; confirm the Gravity pin order on the module first.
-- Add an MS5607 driver to the firmware (PROM C1 to C6, CRC-4 per TE AN520, second-order
-  compensation); the BMP280 driver will not work.
+- Bench-test the leaf's SHT4x and MS5607 drivers on rev0 hardware (`firmware/leaf/src/sensors.c`,
+  added 2026-11-22). The MS5607 maths passes TE's worked example and a second-order sweep
+  (`make check`); nothing has run on a real part yet.
 - JLC order: LeadFree HASL finish (OSP greys out Economic PCBA), and leave Board Cleaning
   unticked (the MS5607 must not be washed).
 - Measure the AS3935 cable you have; the module needs to reach the screen cap.
