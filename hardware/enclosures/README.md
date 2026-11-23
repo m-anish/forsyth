@@ -11,6 +11,10 @@ outdoor kit on 2020 profile, built as FreeCAD scripts rather than in Onshape: co
 wind kit, tipping-bucket rain gauge, Stevenson screen, core box and solar bracket.
 Unprinted; STEP exports in `station/out/step/` import into Onshape.
 
+**[magvane/](magvane/README.md)** (2026-11-23): an experiment, not part of the kit: a
+vane-only housing that reads direction with a TMAG5273 on the I2C bus instead of reeds,
+built on the station's own bearing tower and vane rotor, with a bench logger and test plan.
+
 The original brief still stands. The leaves will need: a radiation-shielded pocket for the SHTC3/SHT4x,
 airflow for the PMS7003, a clear-of-metal zone for the AS3935 and the LoRa antenna, and a
 mast mount that survives the subject matter of the project.
