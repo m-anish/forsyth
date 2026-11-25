@@ -2891,7 +2891,7 @@
   "P047": {
    "material": "ASA",
    "color": "white",
-   "status": "sliced",
+   "status": "done",
    "created": "2026-11-19T16:06:37+05:30",
    "bed": [
     0.0,
@@ -2950,6 +2950,31 @@
     "warnings": [
      "[warning] got warnings: The precise wall option will be ignored for outer-inner or inner-outer-inner wall sequences."
     ]
+   },
+   "obico": {
+    "file": "forsyth_station_P047_f09e5e.gcode",
+    "gcode_sha": "f09e5eda343f",
+    "at": "2026-11-25T10:07:33+05:30",
+    "via": "web download"
+   },
+   "remote": {
+    "path": "Obico_Upload/forsyth_station_P047_f09e5e.gcode",
+    "gcode_sha": "f09e5eda343f",
+    "at": "2026-11-25T10:07:33+05:30",
+    "via": "obico library"
+   },
+   "job": {
+    "status": "completed",
+    "duration_s": 15839,
+    "filament_mm": 43154,
+    "skipped": []
+   },
+   "result": {
+    "printed": {
+     "enclosure_body": 1,
+     "sky_head": 1
+    },
+    "failed": {}
    }
   },
   "P048": {

@@ -50,7 +50,8 @@ fit_slide = 0.3          # drop-in / sliding
 brg_id = 5.0             # 625ZZ = 5 x 16 x 5.  MR105ZZ = 5 x 10 x 4 (lower drag)
 brg_od = 16.0
 brg_w = 5.0
-brg_fit = 0.10           # added to the pocket diameter; 0.1 = light press
+brg_fit = 0.10           # added to the pocket diameter; 0.1 = light press. 625ZZ in the
+                         # P044 wind_body (white ASA): perfect fit (Anish, 2026-11-25)
 brg_sep = 8.0            # plastic between the two bearings of one rotor
 shaft_head_d = 8.5       # M5 socket-head cap screw
 shaft_head_h = 5.0
