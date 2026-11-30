@@ -931,7 +931,9 @@ def wind_steps(p, n):
               ("Shoulder between the pockets", "&Oslash;%s" % mm(P.tower_bore, 2)),
               ("Bearing faces apart", mm(P.brg_sep)),
               ("Spacer", "&Oslash;%s outside, &Oslash;%s bore, %s long" %
-               (fmt(P.race_od), fmt(P.brg_id + 0.3), mm(P.brg_sep + 0.3)))]))
+               (fmt(P.race_od), fmt(P.brg_id + 0.3), mm(P.spacer_len))),
+              ("Spacer length", "the same as the shoulder between the bearings: longer or "
+               "shorter loads both bearings end-on when the shaft is tightened")]))
     items = body_done[:]
     items += [Item(mv(reed[0], 0, 0, 12), "glass", "reed switch"),
               Item(mv(reed[1], 0, 0, 12), "steel")]
@@ -1040,7 +1042,13 @@ def wind_steps(p, n):
             "nut and pulls the stack together. Stop at snug: shim, both inner races, spacer and hub "
             "lip clamped into one piece.",
             "Spin it. It should coast to a stop, not stop dead. If it stops dead, the bearings still "
-            "hold their grease (step 1.2) or the screw is past snug."],
+            "hold their grease (step 1.2) or the screw is past snug.",
+            "If it binds the moment the screw is snug and only runs free when backed off, the spacer "
+            "is longer than the shoulder between the bearings. Do not leave the screw loose: it "
+            "unscrews itself as the rotor turns. Take the stack apart and sand the spacer's end flat "
+            "on 240 grit on glass, 0.05 mm at a time, until it runs free fully tight. Then add a drop "
+            "of medium (blue) threadlocker where the screw enters the nut. Do the vane's spacer "
+            "(step 3.1) the same way."],
         nums=[("Shim", "&Oslash;%s, &Oslash;%s bore, %s thick" %
                (fmt(P.race_od), fmt(P.brg_id + 0.3), mm(P.shim_h))),
               ("Screw past the bearing stack", "%s, into a %s bore through the nut" %
@@ -1869,7 +1877,11 @@ def frame_steps(parts, n):
             "On a vertical mast use the two holes one above the other; the pair side by side is for "
             "a horizontal 2020. Reach the screws with a 3 mm hex key between the arm's two rails.",
             "Run the cable along the rail (it has tie slots), down past the foot and into the mast's "
-            "east or west slot: the south slot carries the solar bracket and the box."],
+            "east or west slot: the south slot carries the solar bracket and the box.",
+            "The cups turn just under the arm, out to %s from the axis, so nothing may hang below "
+            "the rails: pull the cable up tight against the rail, turn each tie's head to the top, "
+            "and cut its tail flush. Tie the cable into the mast slot before it drops past the cups, "
+            "which pass %s from the mast face." % (mm(P.cup_sweep_r), mm(P.wind_arm_len - P.cup_sweep_r))],
         nums=[("Foot holes", "&plusmn;%s vertically, &plusmn;%s side by side" %
                (fmt(P.wind_foot_pv), mm(P.wind_foot_pitch_h))),
               ("Rotor axis to the mast face", mm(P.wind_arm_len)),

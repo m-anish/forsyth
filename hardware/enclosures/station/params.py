@@ -53,6 +53,10 @@ brg_w = 5.0
 brg_fit = 0.10           # added to the pocket diameter; 0.1 = light press. 625ZZ in the
                          # P044 wind_body (white ASA): perfect fit (Anish, 2026-11-25)
 brg_sep = 8.0            # plastic between the two bearings of one rotor
+spacer_len = brg_sep     # wind_spacer length. Must EQUAL the shoulder between the outer
+                         # races: the screw clamps the inner races against it, so any
+                         # difference loads both bearings end-on. It was brg_sep + 0.3
+                         # until 2026-11-25 and bound the cup rotor at snug (P043 spacers).
 shaft_head_d = 8.5       # M5 socket-head cap screw
 shaft_head_h = 5.0
 shaft_len = 40.0         # under-head length. Buy PART-threaded (DIN 912: 22 mm of
@@ -86,6 +90,10 @@ wind_arm_len = 124.0     # rotor axis to the face of the 2020 it bolts to (long 
 wind_rail_w = 7.0        # the arm is two rails so the foot screws stay reachable
 wind_rail_h = 10.0
 wind_foot_w = 50.0
+wind_tie_x = 88.0        # first cable-tie slot along the rail, from the rotor axis. Fixed, not
+                         # derived from the cups: it was cup_sweep_r + 6 when the cups swept
+                         # 82, and P044's printed body has its slot here. The cups now pass
+                         # under it, so the tie's head goes on top (assembly guide).
 wind_foot_t = 6.0
 wind_foot_pitch_v = 10.0  # +/- from centre, the pair used on a vertical 2020
 wind_foot_pitch_h = 12.5  # +/- from centre, the pair used on a horizontal 2020
@@ -106,7 +114,11 @@ n_cups = 3
 cup_d = 50.0             # cone mouth diameter
 cup_wall = 1.2
 cup_rim = 2.0            # stiffening flange round the mouth
-cup_arm_r = 55.0         # rotor axis to cup centre
+cup_arm_r = 80.0         # rotor axis to cup centre. 55 until 2026-11-25; lengthened for more
+                         # starting torque (it scales with this radius). The ceiling is the
+                         # mast: the cups turn at the height of the 2020 below the foot, so
+                         # cup_sweep_r must stay 15 mm inside wind_arm_len (checked below).
+                         # 80 sweeps 107 against 124, 17 mm clear, with no change to wind_body.
 cup_arm_t = 4.0          # arm thickness (tangential in use)
 cup_arm_h = 7.0          # arm height (vertical in use)
 cup_hub_d = 30.0

@@ -83,8 +83,8 @@ def body():
     seat = prism([(xs - 14, gz - sr), (xs, gz - sr), (xs, gz + sr), (xs - d, gz + sr + d),
                   (xs - 14, gz + sr + d)], 2 * sr, "xz", -sr)
     cuts.append(rz(seat, P.wind_gland_angle))
-    # cable-tie slots through one rail, between the cup sweep and the foot
-    x0 = max(P.cup_sweep_r + 6.0, P.wind_r_out + 12.0)
+    # cable-tie slots through one rail, toward the foot (the cups pass under them)
+    x0 = max(P.wind_tie_x, P.wind_r_out + 12.0)
     for x in (x0, (x0 + L - ft - 14.0) / 2 + 4.0):
         if x + 5 < L - ft - (h - P.wind_rail_h):
             cuts.append(box(x, x + 4.5, fw - rw + 2.0, fw - rw + 4.2, -0.5, P.wind_rail_h + 0.5))
@@ -137,7 +137,7 @@ def pcb_ring():
 
 def spacer():
     """Sleeve between the two inner races; print two."""
-    return tube(P.race_od, P.brg_id + 0.3, P.brg_sep + 0.3)
+    return tube(P.race_od, P.brg_id + 0.3, P.spacer_len)
 
 
 def shim():

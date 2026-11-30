@@ -8,7 +8,7 @@ Sizes are in print orientation (the meshes in `print/` are already turned that w
 
 | Part | Material | Qty | X | Y | Z | Volume cm3 | Solid mass g | Bed | Overhang mm2 | Checks |
 |---|---|---|---|---|---|---|---|---|---|---|
-| cup_arm | ASA | 3 | 77.3 | 54.0 | 23.5 | 4.8 | 5.2 | flat | 0 | ok |
+| cup_arm | ASA | 3 | 102.3 | 54.0 | 23.5 | 5.5 | 5.9 | flat | 0 | ok |
 | cup_hub | ASA | 1 | 43.6 | 43.6 | 34.5 | 29.1 | 31.2 | flat | 404 | ok |
 | cup_hub_cap | ASA | 1 | 30.0 | 30.0 | 2.4 | 1.6 | 1.7 | flat | 0 | ok |
 | enclosure_body | ASA | 1 | 188.2 | 159.0 | 38.5 | 141.5 | 151.4 | flat | 65 | ok |
@@ -34,7 +34,7 @@ Sizes are in print orientation (the meshes in `print/` are already turned that w
 | wind_lid | ASA | 1 | 76.1 | 72.6 | 18.0 | 11.8 | 12.6 | flat | 72 | ok |
 | wind_pcb_ring | ASA | 1 | 60.9 | 60.9 | 1.7 | 0.5 | 0.6 | flat | 0 | ok |
 | wind_shim | ASA | 2 | 7.6 | 7.6 | 1.2 | 0.0 | 0.0 | flat | 0 | ok |
-| wind_spacer | ASA | 2 | 7.6 | 7.6 | 8.3 | 0.2 | 0.2 | flat | 0 | ok |
+| wind_spacer | ASA | 2 | 7.6 | 7.6 | 8.0 | 0.2 | 0.2 | flat | 0 | ok |
 
 Overhang = down-facing surface shallower than 45 degrees that is not on the bed. Where it is not zero, the biggest contributors are:
 
@@ -58,7 +58,7 @@ Overhang = down-facing surface shallower than 45 degrees that is not on the bed.
 - Rain collector area: 95.0 cm2, so 1 mm of rain is 9.50 ml
 - Screen: 5 louvres + cap, 106 mm tall, 138 mm diameter
 - Box inside: 145.8 x 116.6 x 35.5 mm
-- Cup rotor sweep radius: 82 mm; rotor axis to 2020 face: 124 mm
+- Cup rotor sweep radius: 107 mm; rotor axis to 2020 face: 124 mm
 - Vane rotor: 40 g solid, centre of gravity 22.7 mm toward the tail; about 15 g of ballast in the nose slot balances it
 - Magnet-to-reed distances (centre to centre): vane 8.8 mm through the lid; anemometer 7.6 mm through the floor; rain 6.0 mm passing, 9.3 mm at rest
 - Sky pod: opening 65 mm above the mast top, its lowest rim 7 mm above the top of the vane; vane tail passes 10 mm from the pod; view cone +/-40 deg, tilted 25 deg
