@@ -919,9 +919,9 @@
    ],
    "notes": [],
    "slice": {
-    "at": "2026-11-19T13:45:48+05:30",
-    "project_sha": "36f2fca2f1ca",
-    "gcode_sha": "4b65393e98e4",
+    "at": "2026-11-25T11:45:54+05:30",
+    "project_sha": "072769ddad5f",
+    "gcode_sha": "4544d66cc877",
     "time": "2h 8m 47s",
     "grams": "44.47",
     "layers": "167",
@@ -2609,9 +2609,9 @@
    ],
    "notes": [],
    "slice": {
-    "at": "2026-11-19T16:07:19+05:30",
-    "project_sha": "2d9bd1c40aec",
-    "gcode_sha": "b25f46a92f77",
+    "at": "2026-11-25T11:45:57+05:30",
+    "project_sha": "5c8e319b34e5",
+    "gcode_sha": "bcb01f75dfdb",
     "time": "38m 7s",
     "grams": "11.34",
     "layers": "90",
@@ -2692,10 +2692,10 @@
    ],
    "notes": [],
    "slice": {
-    "at": "2026-11-19T16:07:23+05:30",
-    "project_sha": "bae1f4931f44",
-    "gcode_sha": "d5f4ffd22635",
-    "time": "2h 10m 9s",
+    "at": "2026-11-25T11:46:01+05:30",
+    "project_sha": "974d4d820063",
+    "gcode_sha": "6ce9346e1ea5",
+    "time": "2h 10m 8s",
     "grams": "44.22",
     "layers": "167",
     "heaters": {
@@ -2736,7 +2736,7 @@
   "P045": {
    "material": "ASA",
    "color": "accent",
-   "status": "sliced",
+   "status": "done",
    "created": "2026-11-19T16:06:21+05:30",
    "bed": [
     0.0,
@@ -2803,9 +2803,9 @@
    ],
    "notes": [],
    "slice": {
-    "at": "2026-11-20T19:02:47+05:30",
-    "project_sha": "36acf2304518",
-    "gcode_sha": "21278bbf9508",
+    "at": "2026-11-25T11:46:05+05:30",
+    "project_sha": "06fb91150e01",
+    "gcode_sha": "c063e5bcdc89",
     "time": "1h 36m 39s",
     "grams": "33.97",
     "layers": "236",
@@ -2822,12 +2822,33 @@
     "warnings": [
      "[warning] got warnings: The precise wall option will be ignored for outer-inner or inner-outer-inner wall sequences."
     ]
+   },
+   "remote": {
+    "path": "printshop/forsyth-station_P045_21278b.gcode",
+    "gcode_sha": "21278bbf9508",
+    "at": "2026-11-25T10:12:43+05:30"
+   },
+   "job": {
+    "file": "printshop/forsyth-station_P045_21278b.gcode",
+    "started": "2026-11-25T10:13:45+05:30",
+    "status": "completed",
+    "duration_s": 5667,
+    "filament_mm": 13594,
+    "skipped": []
+   },
+   "result": {
+    "printed": {
+     "vane_rotor": 1,
+     "cup_arm": 2,
+     "cup_hub_cap": 1
+    },
+    "failed": {}
    }
   },
   "P046": {
    "material": "ASA",
    "color": "accent",
-   "status": "sliced",
+   "status": "done",
    "created": "2026-11-19T16:06:23+05:30",
    "bed": [
     0.0,
@@ -2869,10 +2890,10 @@
    ],
    "notes": [],
    "slice": {
-    "at": "2026-11-20T19:02:50+05:30",
-    "project_sha": "cb71683a7b8e",
-    "gcode_sha": "6c0733aa84a3",
-    "time": "52m 2s",
+    "at": "2026-11-25T11:46:08+05:30",
+    "project_sha": "5dcec91f9042",
+    "gcode_sha": "3f00ee6abf6c",
+    "time": "52m 0s",
     "grams": "16.84",
     "layers": "172",
     "heaters": {
@@ -2886,6 +2907,26 @@
     "warnings": [
      "[warning] got warnings: The precise wall option will be ignored for outer-inner or inner-outer-inner wall sequences."
     ]
+   },
+   "remote": {
+    "path": "printshop/forsyth-station_P046_3f00ee.gcode",
+    "gcode_sha": "3f00ee6abf6c",
+    "at": "2026-11-25T12:22:10+05:30"
+   },
+   "job": {
+    "file": "printshop/forsyth-station_P046_3f00ee.gcode",
+    "started": "2026-11-25T12:25:02+05:30",
+    "status": "completed",
+    "duration_s": 3008,
+    "filament_mm": 6744,
+    "skipped": []
+   },
+   "result": {
+    "printed": {
+     "cup_arm": 1,
+     "cup_hub": 1
+    },
+    "failed": {}
    }
   },
   "P047": {
@@ -2933,9 +2974,9 @@
    ],
    "notes": [],
    "slice": {
-    "at": "2026-11-20T19:02:55+05:30",
-    "project_sha": "bee08d94940a",
-    "gcode_sha": "f09e5eda343f",
+    "at": "2026-11-25T11:46:14+05:30",
+    "project_sha": "7b18814c50fe",
+    "gcode_sha": "73b137ad3dfd",
     "time": "4h 36m 16s",
     "grams": "107.92",
     "layers": "192",
@@ -3009,9 +3050,9 @@
    ],
    "notes": [],
    "slice": {
-    "at": "2026-11-20T19:02:57+05:30",
-    "project_sha": "9e43e483ae89",
-    "gcode_sha": "0146456422b2",
+    "at": "2026-11-25T11:46:16+05:30",
+    "project_sha": "aeacc73d6a80",
+    "gcode_sha": "0cebf1c164cb",
     "time": "1h 9m 57s",
     "grams": "37.06",
     "layers": "18",
@@ -3059,9 +3100,9 @@
    ],
    "notes": [],
    "slice": {
-    "at": "2026-11-20T19:03:00+05:30",
-    "project_sha": "6e9b56481f4b",
-    "gcode_sha": "846ce1e59e6d",
+    "at": "2026-11-25T11:46:18+05:30",
+    "project_sha": "a59563696deb",
+    "gcode_sha": "923ed3329ee2",
     "time": "59m 31s",
     "grams": "24.97",
     "layers": "163",
@@ -3110,9 +3151,9 @@
    ],
    "notes": [],
    "slice": {
-    "at": "2026-11-20T19:03:02+05:30",
-    "project_sha": "9752746b501e",
-    "gcode_sha": "5bed2d3f38df",
+    "at": "2026-11-25T11:46:20+05:30",
+    "project_sha": "827734d43a15",
+    "gcode_sha": "90b2d591042e",
     "time": "1h 28m 20s",
     "grams": "25.68",
     "layers": "402",
@@ -3160,9 +3201,9 @@
    ],
    "notes": [],
    "slice": {
-    "at": "2026-11-20T19:03:05+05:30",
-    "project_sha": "2b6144775e0f",
-    "gcode_sha": "d0196b7ae63d",
+    "at": "2026-11-25T11:46:24+05:30",
+    "project_sha": "7b126393b642",
+    "gcode_sha": "bf671bd829eb",
     "time": "55m 34s",
     "grams": "19.55",
     "layers": "163",
@@ -3210,9 +3251,9 @@
    ],
    "notes": [],
    "slice": {
-    "at": "2026-11-20T19:03:15+05:30",
-    "project_sha": "f254c46ce9e8",
-    "gcode_sha": "bca2dd16df57",
+    "at": "2026-11-25T11:46:27+05:30",
+    "project_sha": "3ddf41c3791c",
+    "gcode_sha": "dc3c6d9caefb",
     "time": "55m 34s",
     "grams": "19.55",
     "layers": "163",
@@ -3260,9 +3301,9 @@
    ],
    "notes": [],
    "slice": {
-    "at": "2026-11-20T19:03:18+05:30",
-    "project_sha": "29e292e54a5f",
-    "gcode_sha": "45b9ab62bcc6",
+    "at": "2026-11-25T11:46:30+05:30",
+    "project_sha": "93d71f629839",
+    "gcode_sha": "154d7c135ab2",
     "time": "55m 34s",
     "grams": "19.55",
     "layers": "163",
@@ -3310,9 +3351,9 @@
    ],
    "notes": [],
    "slice": {
-    "at": "2026-11-20T19:03:21+05:30",
-    "project_sha": "04f00610523b",
-    "gcode_sha": "b22a4ee12150",
+    "at": "2026-11-25T11:46:34+05:30",
+    "project_sha": "40245a16021a",
+    "gcode_sha": "a18cf6dfac5f",
     "time": "55m 34s",
     "grams": "19.55",
     "layers": "163",
@@ -3360,9 +3401,9 @@
    ],
    "notes": [],
    "slice": {
-    "at": "2026-11-20T19:03:25+05:30",
-    "project_sha": "5ac8f00347ba",
-    "gcode_sha": "ba98952f1d1e",
+    "at": "2026-11-25T11:46:37+05:30",
+    "project_sha": "7d82fcd2ad59",
+    "gcode_sha": "83a9a555819e",
     "time": "55m 34s",
     "grams": "19.55",
     "layers": "163",
@@ -3436,10 +3477,10 @@
    ],
    "notes": [],
    "slice": {
-    "at": "2026-11-20T19:03:38+05:30",
-    "project_sha": "49070aecb834",
-    "gcode_sha": "a4aadf8cb36d",
-    "time": "4h 53m 12s",
+    "at": "2026-11-25T11:46:52+05:30",
+    "project_sha": "8e7fc73093c8",
+    "gcode_sha": "5c8986195b6c",
+    "time": "4h 53m 11s",
     "grams": "132.17",
     "layers": "639",
     "heaters": {
@@ -3502,9 +3543,9 @@
    ],
    "notes": [],
    "slice": {
-    "at": "2026-11-20T19:03:42+05:30",
-    "project_sha": "063368916b01",
-    "gcode_sha": "95c9af2d80eb",
+    "at": "2026-11-25T11:46:56+05:30",
+    "project_sha": "3825055e90ee",
+    "gcode_sha": "61a78b945665",
     "time": "1h 52m 56s",
     "grams": "42.55",
     "layers": "136",
@@ -3525,7 +3566,7 @@
   "P058": {
    "material": "TPU",
    "color": "tpu",
-   "status": "sliced",
+   "status": "done",
    "created": "2026-11-19T16:07:08+05:30",
    "bed": [
     0.0,
@@ -3655,9 +3696,9 @@
    ],
    "notes": [],
    "slice": {
-    "at": "2026-11-20T19:03:43+05:30",
+    "at": "2026-11-25T11:46:57+05:30",
     "project_sha": "4b0cffc5c308",
-    "gcode_sha": "293ba34b01e6",
+    "gcode_sha": "6e37237d8efe",
     "time": "14m 4s",
     "grams": "3.00",
     "layers": "9",
@@ -3679,8 +3720,150 @@
     "warnings": [
      "[warning] got warnings: tpu_sky_can_seal is too close to others, there may be collisions when printing."
     ]
+   },
+   "remote": {
+    "path": "printshop/forsyth-station_P058_6e3723.gcode",
+    "gcode_sha": "6e37237d8efe",
+    "at": "2026-11-25T13:49:54+05:30"
+   },
+   "job": {
+    "file": "printshop/forsyth-station_P058_6e3723.gcode",
+    "started": "2026-11-25T13:56:26+05:30",
+    "status": "completed",
+    "duration_s": 853,
+    "filament_mm": 1020,
+    "skipped": []
+   },
+   "result": {
+    "printed": {
+     "tpu_box_lid_gasket": 1,
+     "tpu_wind_lid_gasket": 1,
+     "tpu_washer_gx16": 2,
+     "tpu_washer_gland": 1,
+     "tpu_washer_gx12": 3,
+     "tpu_sky_can_seal": 1
+    },
+    "failed": {}
+   }
+  },
+  "P059": {
+   "material": "ASA",
+   "color": "accent",
+   "status": "sliced",
+   "created": "2026-11-25T15:11:49+05:30",
+   "bed": [
+    0.0,
+    0.0,
+    220.0,
+    220.0
+   ],
+   "instances": [
+    {
+     "part": "cup_arm"
+    },
+    {
+     "part": "cup_arm"
+    }
+   ],
+   "part_sha": {
+    "cup_arm": "39908fcfaff5"
+   },
+   "layout": [
+    {
+     "part": "cup_arm",
+     "x": 109.91,
+     "y": 80.5,
+     "rot": 0,
+     "brim": "brim_ears",
+     "brim_mm": 4.0,
+     "margin": 30.0
+    },
+    {
+     "part": "cup_arm",
+     "x": 110.09,
+     "y": 139.5,
+     "rot": 180,
+     "brim": "brim_ears",
+     "brim_mm": 4.0,
+     "margin": 30.0
+    }
+   ],
+   "notes": [],
+   "slice": {
+    "at": "2026-11-25T15:12:01+05:30",
+    "project_sha": "7f5c52469d26",
+    "gcode_sha": "0d40cb48296f",
+    "time": "29m 49s",
+    "grams": "9.74",
+    "layers": "117",
+    "heaters": {
+     "bed": 110,
+     "nozzle": 260
+    },
+    "objects": [
+     "cup_arm_id_0_copy_0",
+     "cup_arm_id_1_copy_0"
+    ],
+    "warnings": [
+     "[warning] got warnings: The precise wall option will be ignored for outer-inner or inner-outer-inner wall sequences."
+    ]
+   }
+  },
+  "P060": {
+   "material": "ASA",
+   "color": "accent",
+   "status": "sliced",
+   "created": "2026-11-25T15:11:51+05:30",
+   "bed": [
+    0.0,
+    0.0,
+    220.0,
+    220.0
+   ],
+   "instances": [
+    {
+     "part": "cup_arm"
+    }
+   ],
+   "part_sha": {
+    "cup_arm": "39908fcfaff5"
+   },
+   "layout": [
+    {
+     "part": "cup_arm",
+     "x": 110.0,
+     "y": 110.0,
+     "rot": 0,
+     "brim": "brim_ears",
+     "brim_mm": 4.0,
+     "margin": 30.0
+    }
+   ],
+   "notes": [],
+   "slice": {
+    "at": "2026-11-25T15:12:02+05:30",
+    "project_sha": "583d4aa7b25c",
+    "gcode_sha": "32db73527034",
+    "time": "17m 3s",
+    "grams": "4.89",
+    "layers": "117",
+    "heaters": {
+     "bed": 110,
+     "nozzle": 260
+    },
+    "objects": [
+     "cup_arm_id_0_copy_0"
+    ],
+    "warnings": [
+     "[warning] got warnings: The precise wall option will be ignored for outer-inner or inner-outer-inner wall sequences."
+    ]
    }
   }
  },
- "adjust": {}
+ "adjust": {
+  "cup_arm": -3
+ },
+ "log": [
+  "2026-11-25T15:11:45+05:30 cup_arm -3: 2026-11-25: 55 mm arms superseded by 80 mm (cup_arm_r); old arms kept as spares, not usable with the new design"
+ ]
 }
