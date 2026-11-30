@@ -867,6 +867,42 @@ leaves the met station frugal. Firmware already makes AQI cadence LoRa-configura
 cheapest version of this fix needs no hardware at all — it is a **policy default change**, and
 it should probably ship regardless of what the board does.
 
+### 5f. A pull-down on `AS3935_IRQ` (added 2026-12-01)
+
+**One 0805 resistor, 1 MΩ (or 100 k, see below), `AS3935_IRQ` (PC0, MCU pin 12) to GND, on
+Board A next to the MCU.**
+
+The AS3935's IRQ idles low and pulses high, and the DFRobot module drives it push-pull, so
+rev 0 left the net with no pull at all. That holds only while the module is plugged in.
+Unplug it at Board B's J2, or unplug Board B from J4, and PC0 floats. With the pin on
+edge interrupts, noise on the floating line fired one wake from power-down after another.
+The leaf never reached its sleep floor and sat in the milliamps, which on a marginal cell
+is brown-out fuel. That turned up in the 2026-11 wind-pulse hunt.
+
+Firmware works around it today. When `as3935_init()` gets no answer, `main.c` turns off
+PC0's input buffer. That is safe, but it is one-way: plugging the sensor in afterwards
+needs a reboot. The fix belongs in hardware, because:
+
+- **The ATtiny3226 has no internal pull-downs.** The internal pull-up is the only pull it
+  offers, and it is wrong here. It would fight the IRQ's low idle at ~90–100 µA for as long
+  as the sensor is present, which roughly doubles the sleep floor.
+- **A pull-down costs nothing while the sensor is present.** The line idles at 0 V, so no
+  current flows. During an IRQ pulse it draws VBAT / R for a few ms: 3.7 µA through 1 MΩ.
+- **Put it on Board A, not Board B.** At PC0 it covers both unplug points. On Board B it
+  would cover only J2.
+- **The value: 1 MΩ as logged, but 100 k has more margin.** With the sensor absent, the
+  resistor has to hold PC0 below V_IL against the pin's leakage. The MCU runs straight off
+  VBAT, so at a 2.5 V cell V_IL is only about 0.75 V. Typical leakage (~50 nA) gives 50 mV
+  across 1 MΩ, which is fine. But if the datasheet's maximum is the ~1 µA I expect, the
+  worst case is 1 V, past the threshold. 100 k gives 0.1 V worst case, and the only extra
+  cost is 37 µA during each IRQ pulse of a few ms, nothing at idle.
+  **[verify: the ATtiny3226 datasheet's I_IL max and V_IL, then pick 1 MΩ or 100 k]**
+- **[verify: the DFRobot SEN0290 schematic, so that nothing on the module already pulls IRQ
+  up. Against a pull-up, the resistor would form a divider instead of a default.]**
+
+Keep the firmware's `INPUT_DISABLE` fallback after rev 2 as well. Rev 0 boards stay in the
+field, and the fallback is harmless on a board that has the resistor.
+
 ---
 
 ## 6. The shape this suggests
@@ -915,7 +951,8 @@ nothing below should wait on a rev 2.
    buffer cap is mandatory, not optional: a T30D needs **3.3× the cell's rated pulse current**.
 4. **Fix the battery/solar keying** (§5c) — the one live safety defect from rev 0.
 5. Single boost + load switches (§2), switched sense divider (§5b), connector shrink,
-   bring-up ergonomics (§5d) — all worth doing *in* a rev 2, none worth a rev 2 on its own.
+   bring-up ergonomics (§5d), the `AS3935_IRQ` pull-down (§5f) — all worth doing *in* a
+   rev 2, none worth a rev 2 on its own.
 
 ### Open questions before any of this is real
 
