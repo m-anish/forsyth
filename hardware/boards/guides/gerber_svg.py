@@ -224,13 +224,19 @@ class Board:
         return "\n".join(out)
 
     def outline_svg(self, side, cls="outline"):
-        pts = []
+        # lines and corner arcs in file order; dropping the arcs and joining line ends
+        # would cut each rounded corner with a diagonal and skew the edges
+        d = []
         for p in self.layers["outline"]:
+            if p[0] not in ("line", "arc"):
+                continue
+            if not d:
+                d.append("M " + self._pt(p[1], p[2], side))
             if p[0] == "line":
-                if not pts:
-                    pts.append(self._pt(p[1], p[2], side))
-                pts.append(self._pt(p[3], p[4], side))
-        return '<path class="%s" d="M %s Z"/>' % (cls, " L ".join(pts))
+                d.append("L " + self._pt(p[3], p[4], side))
+            else:
+                d.append(self._arc_cmd(p[1], p[2], p[3], p[4], p[5], p[6], p[7], side))
+        return '<path class="%s" d="%s Z"/>' % (cls, " ".join(d))
 
     def holes_svg(self, side, cls="hole"):
         out = []

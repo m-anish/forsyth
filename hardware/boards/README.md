@@ -11,6 +11,16 @@ a per-board BOM **with designators**, and a bring-up checklist.
 | [board-d-wind.md](board-d-wind.md) | **D — wind interface** | masthead junction |
 | [coordinator-board.md](coordinator-board.md) | **Coordinator carrier** | the gateway box indoors (started 2026-11-20) |
 
+**Bench guides** (print them; built by the scripts in `guides/`):
+
+- [board-a-bringup.pdf](board-a-bringup.pdf) — Board A rev0 assembly (solder paste on a hot
+  plate, in a left and a right zone) and bring-up, from [board-a-bringup.md](board-a-bringup.md)
+  (`python3 guides/build.py board-a-bringup`).
+- [board-a-solder-sheet.pdf](board-a-solder-sheet.pdf) — Board A assembly tracker for four
+  boards in the same passes, with a part map and the zone line, generated from the EasyEDA
+  BOM and pick-and-place (`python3 guides/board_a_solder_sheet.py`).
+- [board-b-bringup.pdf](board-b-bringup.pdf) — Board B rev0 solder, bring-up and test.
+
 **Forward-looking:**
 
 - [board-a-rev2-brainstorm.md](board-a-rev2-brainstorm.md) — open debate on the next core

@@ -152,18 +152,19 @@ class Doc:
         for ln in lines:
             m = LIST_RE.match(ln)
             if m:
-                items.append([len(m.group(1).expandtabs(4)), m.group(2)[0].isdigit(), m.group(3)])
+                items.append([len(m.group(1).expandtabs(4)), m.group(2)[0].isdigit(), m.group(3),
+                              int(m.group(2)[:-1]) if m.group(2)[0].isdigit() else 1])
             elif items:
                 items[-1][2] += " " + ln.strip()
         out, stack = [], []   # stack of (indent, tag, counter)
-        for indent, ordered, text in items:
+        for indent, ordered, text, first in items:
             while stack and indent < stack[-1][0]:
                 out.append("</li></%s>" % stack.pop()[1])
             if stack and indent == stack[-1][0]:
                 out.append("</li>")
             if not stack or indent > stack[-1][0]:
                 tag = "ol" if ordered else "ul"
-                stack.append([indent, tag, 0])
+                stack.append([indent, tag, first - 1])   # a list split by a code block resumes at its number
                 out.append('<%s class="%s">' % (tag, "ol" if ordered else "ul"))
             stack[-1][2] += 1
             task = text.startswith("[ ] ")
