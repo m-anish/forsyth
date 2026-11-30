@@ -115,7 +115,18 @@ leaf needs no wall clock).
 
 `u16 fw_version` (BCD, 0x0100 = 1.0) `· u8 reset_cause` (raw RSTCTRL.RSTFR) `·
 u16 cfg_crc` (running EEPROM config CRC) `· u16 boot_count · u8 radio_nvram_ok ·
-u16 vane_adc · u16 batt_mv`.
+u16 vane_adc · u16 batt_mv · u8 i2c_boot_clocks · u8 i2c_faults`.
+
+The last two were added 2026-12-01; older leaves send the first 12 bytes only.
+`i2c_boot_clocks` is how many SCL clocks the boot-time bus recovery
+(`bus_recover()` in `leaf/src/twi.c`) needed before the sensor holding SDA let go:
+0 = the bus was idle, 1–9 = a sensor was mid-byte, 255 = a line was still low
+afterwards. Board B's sensors are never reset, so a non-zero value means the leaf
+reset in the middle of a read: read it with `reset_cause` (a brownout sets BORF).
+`i2c_faults` counts timeouts, arbitration losses and bus errors since boot (a NACK
+is not one), saturating at 255. STATUS goes out at boot, after the sensors are
+probed, so it covers that probing. **A coordinator built before this change drops
+the 14-byte frame** (it required exactly 12): update the coordinator before the leaves.
 
 ### Type 0x10 — ACK (coordinator → leaf, directed)
 

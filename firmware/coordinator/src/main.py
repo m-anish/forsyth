@@ -180,6 +180,12 @@ def _handle_frame(radio, up, payload, rssi):
               % (slug, msg["fw_version"], msg["reset_cause"],
                  msg["boot_count"], msg["radio_nvram_ok"],
                  msg["batt_v"], msg["cfg_crc"]))
+        if "i2c_boot_clocks" in msg:
+            # A slave holding SDA at boot means the last reset hit mid-read.
+            c = msg["i2c_boot_clocks"]
+            print("rx %-10s STATUS i2c: boot bus %s, faults=%d"
+                  % (slug, "idle" if c == 0 else "STUCK" if c == 255
+                     else "held, freed in %d clocks" % c, msg["i2c_faults"]))
         # STATUS also lands as a minimal reading so battery + boot events
         # are visible on the dashboard's health widget.
         up.publish("forsyth/%s/reading" % slug,

@@ -581,6 +581,8 @@ static void tx_status(uint8_t reset_cause, uint8_t nvram_ok)
     o = flp_put8(frame, o, nvram_ok);
     o = flp_put16(frame, o, adc_read_vane());
     o = flp_put16(frame, o, batt);
+    o = flp_put8(frame, o, twi_boot_recover());  /* appended: a coordinator  */
+    o = flp_put8(frame, o, twi_fault_count());   /* reads the first 12 bytes */
     o = flp_seal(frame, o);
     radio_session(frame, (uint8_t)o);
 }

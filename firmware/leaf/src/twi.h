@@ -17,4 +17,10 @@ uint8_t twi_write_read(uint8_t addr, const uint8_t *w, uint8_t wlen,
 uint8_t twi_reg_write(uint8_t addr, uint8_t reg, uint8_t val);
 uint8_t twi_reg_read(uint8_t addr, uint8_t reg, uint8_t *val);
 
+/* For STATUS: SCL clocks the boot-time recovery needed to free SDA (0 = the
+ * bus was idle, TWI_RECOVER_STUCK = still held), and bus faults since boot. */
+#define TWI_RECOVER_STUCK 0xFF
+uint8_t twi_boot_recover(void);
+uint8_t twi_fault_count(void);
+
 #endif

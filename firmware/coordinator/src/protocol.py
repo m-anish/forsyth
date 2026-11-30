@@ -81,7 +81,8 @@ def parse(frame):
       READING   -> the _READING_FIELDS present in the mask
       LIGHTNING -> count, distance (None if out-of-range 0x3F), energy, age_s
       STATUS    -> fw_version, reset_cause, cfg_crc, boot_count,
-                   radio_nvram_ok, vane_adc, batt_v
+                   radio_nvram_ok, vane_adc, batt_v, and from leaves built
+                   since 2026-12-01 i2c_boot_clocks, i2c_faults
     """
     if len(frame) < 8 or frame[0] != MAGIC or frame[1] != VERSION:
         return None
@@ -118,12 +119,18 @@ def parse(frame):
         out.update(count=count, energy=energy, age_s=age,
                    distance=None if dist >= 0x3F else dist)
     elif out["type"] == T_STATUS:
-        if len(body) != 12:
+        # 12 bytes from older leaves; 14 adds the I2C recovery bytes. Read the
+        # first 12 either way, so a field appended later doesn't drop the frame.
+        if len(body) < 12:
             return None
         (out["fw_version"], out["reset_cause"], out["cfg_crc"],
          out["boot_count"], out["radio_nvram_ok"], out["vane_adc"],
-         batt_mv) = struct.unpack("<HBHHBHH", body)
+         batt_mv) = struct.unpack("<HBHHBHH", body[:12])
         out["batt_v"] = round(batt_mv * 0.001, 3)
+        if len(body) >= 14:
+            # clocks the boot-time bus recovery needed to free SDA
+            # (0 = idle bus, 255 = still held), and bus faults since boot
+            out["i2c_boot_clocks"], out["i2c_faults"] = body[12], body[13]
     else:
         return None
     return out

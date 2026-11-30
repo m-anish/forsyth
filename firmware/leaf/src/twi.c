@@ -30,14 +30,16 @@
  * after any timeout, arbitration loss or bus error mid-transfer. Not after a
  * NACK: a NACK means the slave let go, and that is the normal answer of an
  * empty address during sensor probing.
- * Returns 0 when both lines are high afterwards.                            */
+ * Returns the SCL clocks it took to free SDA: 0 = the bus was already idle,
+ * 1-9 = a slave was holding it, TWI_RECOVER_STUCK = a line is still low.  */
 static uint8_t bus_recover(void)
 {
+    uint8_t i = 0;
     TWI0.MCTRLA = 0;                            /* PORTB owns the pins again */
     PORTB.OUTCLR = SCL_bm | SDA_bm;
     PORTB.DIRCLR = SCL_bm | SDA_bm;             /* both released */
     _delay_us(5);
-    for (uint8_t i = 0; i < 9 && !(PORTB.IN & SDA_bm); i++) {
+    for (; i < 9 && !(PORTB.IN & SDA_bm); i++) {
         PORTB.DIRSET = SCL_bm; _delay_us(5);    /* SCL low  */
         PORTB.DIRCLR = SCL_bm; _delay_us(5);    /* SCL high */
     }
@@ -46,22 +48,34 @@ static uint8_t bus_recover(void)
     PORTB.DIRSET = SDA_bm; _delay_us(5);
     PORTB.DIRCLR = SCL_bm; _delay_us(5);
     PORTB.DIRCLR = SDA_bm; _delay_us(5);
-    return (PORTB.IN & (SCL_bm | SDA_bm)) != (SCL_bm | SDA_bm);
+    if ((PORTB.IN & (SCL_bm | SDA_bm)) != (SCL_bm | SDA_bm)) return TWI_RECOVER_STUCK;
+    return i;
 }
+
+/* What the recovery found, for the STATUS packet. The first twi_init() is the
+ * boot one, and a slave found holding SDA then is the fingerprint of a reset
+ * (usually a brownout) in the middle of a read. Faults count every timeout,
+ * arbitration loss and bus error since boot, saturating.                    */
+static uint8_t s_boot_recover, s_faults, s_booted;
 
 void twi_init(void)
 {
-    bus_recover();
+    uint8_t r = bus_recover();
+    if (!s_booted) { s_boot_recover = r; s_booted = 1; }
     TWI0.MBAUD  = TWI_MBAUD;
     TWI0.MCTRLA = TWI_ENABLE_bm;
     TWI0.MSTATUS = TWI_BUSSTATE_IDLE_gc;
 }
+
+uint8_t twi_boot_recover(void) { return s_boot_recover; }
+uint8_t twi_fault_count(void)  { return s_faults; }
 
 /* A transfer went wrong in a way a NACK does not explain: free the bus and
  * start the TWI over. The caller just reports failure; no STOP is needed
  * (bus_recover made one) and none should be issued to a fresh peripheral. */
 static uint8_t bus_fault(void)
 {
+    if (s_faults < 0xFF) s_faults++;
     twi_init();
     return 1;
 }
