@@ -4,38 +4,78 @@
     {
       "name": "forsyth-site",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "4100", "--directory", "site"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4100",
+        "--directory",
+        "site"
+      ],
       "port": 4100
     },
     {
       "name": "forsyth-dashboard",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["tools/dev-proxy.py"],
+      "runtimeArgs": [
+        "tools/dev-proxy.py"
+      ],
       "port": 4180
     },
     {
       "name": "forsyth-dashboard-local",
       "runtimeExecutable": "/bin/sh",
-      "runtimeArgs": ["-c", "FORSYTH_UPSTREAM=http://localhost:8080 FORSYTH_PORT=4181 python3 tools/dev-proxy.py"],
+      "runtimeArgs": [
+        "-c",
+        "FORSYTH_UPSTREAM=http://localhost:8080 FORSYTH_PORT=4181 python3 tools/dev-proxy.py"
+      ],
       "port": 4181
     },
     {
       "name": "station-docs",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "4190", "--directory", "hardware/enclosures/station/docs"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4190",
+        "--directory",
+        "hardware/enclosures/station/docs"
+      ],
       "port": 4190
     },
     {
       "name": "station-build-site",
       "runtimeExecutable": "/usr/local/opt/node@24/bin/node",
-      "runtimeArgs": ["/usr/local/bin/wrangler", "pages", "dev", "dist", "--port", "8788", "--binding", "DEV_USER_EMAIL=you@example.com"],
+      "runtimeArgs": [
+        "/usr/local/bin/wrangler",
+        "pages",
+        "dev",
+        "dist",
+        "--port",
+        "8788",
+        "--binding",
+        "DEV_USER_EMAIL=you@example.com"
+      ],
       "cwd": "hardware/enclosures/station/web",
       "port": 8788
     },
     {
+      "name": "todo-app",
+      "runtimeExecutable": "/bin/sh",
+      "runtimeArgs": [
+        "-c",
+        "cd /Users/anish/Documents/GitHub/todo && exec /usr/local/bin/wrangler dev --local --port 8787"
+      ],
+      "port": 8787
+    },
+    {
       "name": "starstucklab-hub",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "--prefix", "/Users/anish/Documents/GitHub/starstucklab"],
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--prefix",
+        "/Users/anish/Documents/GitHub/starstucklab"
+      ],
       "port": 4321
     }
   ]
