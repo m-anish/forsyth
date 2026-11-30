@@ -14,7 +14,7 @@ The printable copy is `coordinator-bringup.pdf`, built from this file. Rebuild i
 editing:
 
 ```bash
-python3 hardware/boards/guides/coordinator_figs.py && uv run -q --with markdown hardware/boards/guides/guidepdf.py hardware/boards/coordinator-bringup.md
+python3 hardware/boards/guides/coordinator_figs.py && python3 hardware/boards/guides/build.py coordinator-bringup
 ```
 
 How to use the printout:

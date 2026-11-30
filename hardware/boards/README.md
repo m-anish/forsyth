@@ -11,7 +11,8 @@ a per-board BOM **with designators**, and a bring-up checklist.
 | [board-d-wind.md](board-d-wind.md) | **D — wind interface** | masthead junction |
 | [coordinator-board.md](coordinator-board.md) | **Coordinator carrier** | the gateway box indoors (started 2026-11-20) |
 
-**Bench guides** (print them; built by the scripts in `guides/`):
+**Bench guides** (print them; built by the scripts in `guides/`; `python3 guides/build.py --all`
+rebuilds every bring-up PDF):
 
 - [board-a-bringup.pdf](board-a-bringup.pdf) — Board A rev0 assembly (solder paste on a hot
   plate, in a left and a right zone) and bring-up, from [board-a-bringup.md](board-a-bringup.md)
@@ -20,6 +21,8 @@ a per-board BOM **with designators**, and a bring-up checklist.
   boards in the same passes, with a part map and the zone line, generated from the EasyEDA
   BOM and pick-and-place (`python3 guides/board_a_solder_sheet.py`).
 - [board-b-bringup.pdf](board-b-bringup.pdf) — Board B rev0 solder, bring-up and test.
+- [coordinator-bringup.pdf](coordinator-bringup.pdf) — coordinator carrier solder, bring-up
+  and test, from [coordinator-bringup.md](coordinator-bringup.md).
 
 **Forward-looking:**
 

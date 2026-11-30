@@ -3,25 +3,35 @@
 
     python3 hardware/boards/guides/build.py board-b-bringup          # -> hardware/boards/board-b-bringup.pdf
     python3 hardware/boards/guides/build.py board-b-bringup --gray   # also greyscale page PNGs to check
+    python3 hardware/boards/guides/build.py --all                    # every guide listed in GUIDES
 
 The markdown in hardware/boards/<name>.md stays the source; edit it, then rebuild.
 No pip packages: a small markdown subset is converted here, and headless Chrome
 prints the PDF (the same route as hardware/enclosures/station/make-pdfs.sh).
-Figures come from guides/<name with - as _>_figs.py, a module with
-FIGS = {"id": function() -> "<svg ...>"}.
+This is the only guide builder; guidepdf.py (Python-Markdown) was folded in on 2026-12-01.
+
+Figures come two ways. Drawn in code: guides/<name with - as _>_figs.py, a module with
+FIGS = {"id": function() -> "<svg ...>"}, placed with ![fig:id](Caption). Or as files a
+script writes beforehand (coordinator_figs.py), placed with ![Caption](path/to.svg).
 
 The markdown subset, plus the print extras:
 
     # Title                      the cover (everything before the first ## goes on it)
     ## 3. Cables                 a stage: starts a new page, headed "Stage 3"
+                                 ("Section 3" when the title already says "Stage A: ...")
     ### 3.1 Test crimp           a step group
     - [ ] Do this                a tick box (also "1. [ ] ..." numbered)
     [ ] in a table cell          a tick box
     [[uA | <= 10 uA]]            a write-in box with its unit and expected value
+    [[mA | measure]]             a value nobody has measured yet: "first board: record it"
+    [[ ]]                        a wide blank for free text (an AT reply, a serial number)
     [[sign]]                     the stage's sign-off line (name, date)
+    <!-- signoff: Stage A -->    the same, labelled "Stage A done" (invisible on GitHub)
     ![fig:board-front](Caption)  a figure from the figs module
+    ![Caption](figs/x.svg)       a figure from a file, relative to the .md;
+                                 "half:" before the caption caps its height at half a page
     > **Stop:** text             a boxed note; the bold first word is its label
-    [[pagebreak]]                a page break
+    [[pagebreak]]                a page break (also <!-- pagebreak -->)
     tables, ``` code ```, **bold**, *italic*, `code`, [links](url)
 
 Everything is drawn to work printed in black and white: tick boxes are outlined
@@ -63,11 +73,13 @@ def inline(s):
     def blank(m):
         unit, _, expect = m.group(1).partition("|")
         unit, expect = unit.strip(), expect.strip()
-        out = '<span class="blank"><span class="box"></span>'
+        out = '<span class="blank%s"><span class="box"></span>' % ("" if unit or expect else " wide")
         if unit:
             out += '<span class="unit">%s</span>' % unit
         out += "</span>"
-        if expect:
+        if expect.lower() == "measure":
+            out += '<span class="expect new">first board: record it</span>'
+        elif expect:
             out += '<span class="expect">expect %s</span>' % expect
         return out
 
@@ -121,8 +133,8 @@ def split_row(row):
 
 
 class Doc:
-    def __init__(self, figs):
-        self.figs, self.fig_no = figs, 0
+    def __init__(self, figs, base):
+        self.figs, self.fig_no, self.base = figs, 0, base
         self.stages = []          # (number or None, title, anchor)
         self.cover, self.body = [], []
         self.out = self.cover
@@ -134,6 +146,19 @@ class Doc:
         self.fig_no += 1
         return ('<figure class="fig" id="fig-%s"><div class="pic">%s</div><figcaption><b>Figure %d.</b> %s'
                 '</figcaption></figure>') % (fid, fn(), self.fig_no, inline(caption))
+
+    def figure_file(self, src, caption):
+        """A figure drawn to a file beforehand; src is relative to the markdown."""
+        path = os.path.normpath(os.path.join(self.base, src))
+        if not os.path.exists(path):
+            return '<p class="missing">[missing figure %s]</p>' % html.escape(src)
+        half = caption.startswith("half:")
+        if half:
+            caption = caption[5:].strip()
+        self.fig_no += 1
+        return ('<figure class="fig%s"><div class="pic"><img src="file://%s" alt=""></div><figcaption>'
+                '<b>Figure %d.</b> %s</figcaption></figure>') % (
+                    " half" if half else "", html.escape(path), self.fig_no, inline(caption))
 
     def table(self, rows):
         cells = [split_row(r) for r in rows]
@@ -156,12 +181,14 @@ class Doc:
                               int(m.group(2)[:-1]) if m.group(2)[0].isdigit() else 1])
             elif items:
                 items[-1][2] += " " + ln.strip()
+        # A nested list goes inside its parent's text span, not beside it: the li is a flex
+        # row (tick, number, text), and a list after the span became a column of its own.
         out, stack = [], []   # stack of (indent, tag, counter)
         for indent, ordered, text, first in items:
             while stack and indent < stack[-1][0]:
-                out.append("</li></%s>" % stack.pop()[1])
+                out.append("</span></li></%s>" % stack.pop()[1])
             if stack and indent == stack[-1][0]:
-                out.append("</li>")
+                out.append("</span></li>")
             if not stack or indent > stack[-1][0]:
                 tag = "ol" if ordered else "ul"
                 stack.append([indent, tag, first - 1])   # a list split by a code block resumes at its number
@@ -172,12 +199,12 @@ class Doc:
                 text = text[4:]
             num = '<span class="n">%d.</span>' % stack[-1][2] if stack[-1][1] == "ol" else ""
             if task:
-                out.append('<li class="task"><span class="tick"></span>%s<span class="t">%s</span>'
+                out.append('<li class="task"><span class="tick"></span>%s<span class="t">%s'
                            % (num, inline(text)))
             else:
-                out.append('<li>%s<span class="t">%s</span>' % (num, inline(text)))
+                out.append('<li>%s<span class="t">%s' % (num, inline(text)))
         while stack:
-            out.append("</li></%s>" % stack.pop()[1])
+            out.append("</span></li></%s>" % stack.pop()[1])
         return "".join(out)
 
     def note(self, lines):
@@ -198,15 +225,17 @@ class Doc:
             num, title = (m.group(1), m.group(2)) if m else (None, text)
             anchor = "s%d" % (len(self.stages) + 1)
             self.stages.append((num, title, anchor))
-            eyebrow = "Stage %s" % num if num is not None else "Reference"
+            # a title that names its own stages ("Stage A: power") would read "Stage 3 / Stage A"
+            word = "Section" if re.match(r"Stages?\b", title) else "Stage"
+            eyebrow = "%s %s" % (word, num) if num is not None else "Reference"
             self.out.append('<section class="stage" id="%s"><h2><span class="eyebrow">%s</span>'
                             '<span class="title">%s</span></h2>' % (anchor, eyebrow, inline(title)))
             return
         self.out.append("<h%d>%s</h%d>" % (level, inline(text), level))
 
-    def signoff(self):
+    def signoff(self, label=None):
         num, title, _ = self.stages[-1] if self.stages else (None, "", "")
-        what = "Stage %s done" % num if num else "Done"
+        what = "%s done" % inline(label) if label else "Stage %s done" % num if num else "Done"
         self.out.append('<div class="signoff"><span class="tick"></span><b>%s</b>'
                         '<span class="field">by<span class="line"></span></span>'
                         '<span class="field">date<span class="line short"></span></span>'
@@ -239,6 +268,23 @@ class Doc:
                 self.out.append(self.figure(m.group(1), m.group(2)))
                 i += 1
                 continue
+            m = re.match(r"^!\[(.*)\]\(([^)\s]+)\)$", st)
+            if m:
+                self.out.append(self.figure_file(m.group(2), m.group(1)))
+                i += 1
+                continue
+            if st.startswith("<!--"):
+                j = i
+                while j < n and "-->" not in lines[j]:
+                    j += 1
+                comment = " ".join(l.strip() for l in lines[i:j + 1])
+                m = re.match(r"<!--\s*signoff:\s*(.*?)\s*-->$", comment)
+                if m:
+                    self.signoff(m.group(1))
+                elif re.match(r"<!--\s*pagebreak\s*-->$", comment):
+                    self.out.append('<div class="pb"></div>')
+                i = j + 1             # any other comment prints nothing, as on GitHub
+                continue
             if st == "[[sign]]":
                 self.signoff()
                 i += 1
@@ -269,7 +315,7 @@ class Doc:
                 i = j
                 continue
             j = i
-            while j < n and lines[j].strip() and not re.match(r"^(#|\||>|```|!\[|\[\[)", lines[j].strip()) \
+            while j < n and lines[j].strip() and not re.match(r"^(#|\||>|```|!\[|\[\[|<!--)", lines[j].strip()) \
                     and not LIST_RE.match(lines[j]):
                 j += 1
             self.out.append("<p>%s</p>" % inline(" ".join(l.strip() for l in lines[i:j])))
@@ -313,7 +359,8 @@ ol.ol { list-style: none; padding-left: 0; }
 ol.ol > li { display: flex; gap: 1.6mm; }
 ol.ol > li .n { font-weight: 600; min-width: 4.5mm; text-align: right; }
 li { margin: 0.8mm 0; break-inside: avoid; }
-li .t { flex: 1; }
+li .t { flex: 1; min-width: 0; }
+li .t > ul, li .t > ol { margin: 0.5mm 0 0; }
 li.task { list-style: none; display: flex; gap: 2mm; align-items: flex-start; margin-left: -5mm; }
 ol.ol > li.task { margin-left: 0; }
 li.task > .tick { margin-top: 0.3mm; }
@@ -326,6 +373,10 @@ td .tick { margin: 0 auto; display: block; }
 .blank .unit { font: 600 8pt var(--mono); }
 .expect { font: italic 7.8pt var(--body); color: var(--muted); margin: 0 1.2mm 0 0.6mm; white-space: nowrap; }
 .expect::before { content: "("; } .expect::after { content: ")"; }
+.expect.new { font-style: italic; border: 0.7pt dashed #000; border-radius: 0.5mm; padding: 0 1mm; }
+.expect.new::before, .expect.new::after { content: none; }
+.blank.wide .box { width: 50mm; }
+td .blank.wide .box { width: 28mm; }
 .tag { font: 600 6.8pt var(--mono); letter-spacing: 0.06em; text-transform: uppercase; border: 0.7pt dashed #000;
   padding: 0 0.8mm; border-radius: 0.5mm; white-space: nowrap; }
 .tag::before { content: "\2610\00a0"; }
@@ -347,6 +398,8 @@ aside.note.stop .lbl { background: #000; color: #fff; }
 .signoff .line.short { width: 22mm; }
 figure.fig { margin: 2mm 0 4mm; break-inside: avoid; text-align: center; }
 figure.fig .pic svg { max-width: 100%; height: auto; }
+figure.fig .pic img { max-width: 100%; max-height: 205mm; }
+figure.fig.half .pic img { max-height: 110mm; }
 figcaption { font-size: 8.2pt; text-align: left; margin-top: 1.2mm; color: var(--muted); }
 figcaption b { color: var(--ink); }
 .pb { break-after: page; }
@@ -372,7 +425,7 @@ def load_figs(name):
 def build_html(name):
     src = os.path.join(BOARDS, name + ".md")
     md = open(src, encoding="utf-8").read()
-    doc = Doc(load_figs(name))
+    doc = Doc(load_figs(name), os.path.dirname(src))
     doc.parse(md)
     title = re.search(r"^#\s+(.*)$", md, re.M).group(1)
     stamp = time.strftime("%Y-%m-%d")
@@ -401,15 +454,28 @@ def to_pdf(html_path, pdf_path):
         sys.exit("build: no Chrome at %s (set CHROME=...)" % CHROME)
     subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
                     "--run-all-compositor-stages-before-draw", "--generate-pdf-document-outline",
-                    "--virtual-time-budget=15000", "--print-to-pdf=" + pdf_path, "file://" + html_path],
+                    "--allow-file-access-from-files", "--virtual-time-budget=15000",
+                    "--print-to-pdf=" + pdf_path, "file://" + html_path],
                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+# Every guide this builds. coordinator_figs.py writes that guide's figure files; run it first
+# after a layout change (--all does).
+GUIDES = ["board-a-bringup", "board-b-bringup", "coordinator-bringup"]
 
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if "--all" in sys.argv:
+        subprocess.run([sys.executable, os.path.join(HERE, "coordinator_figs.py")], check=True)
+        args = GUIDES
     if not args:
         sys.exit(__doc__)
-    name = args[0].removesuffix(".md")
+    for name in args:
+        build(name.removesuffix(".md").split("/")[-1])
+
+
+def build(name):
     out_dir = tempfile.mkdtemp(prefix="guide-")
     html_path = os.path.join(out_dir, name + ".html")
     open(html_path, "w", encoding="utf-8").write(build_html(name))
