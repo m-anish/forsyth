@@ -108,12 +108,21 @@ def carrier(gap):
         box(cx - M.brk_plug_w / 2, cx + M.brk_plug_w / 2, cy + l2 - lip, R + 1,
             zb - M.brk_under, H + 1),                        # plug and cable out toward the gland
     ]
+    s = cut(s, cuts)
+    # two pegs up through the board's holes, either side of the chip: they set the
+    # chip on the axis, so the pocket only has to be roughly right
+    pd = M.brk_hole_d - M.peg_fit
+    z0 = zb - M.brk_under - 0.01
+    pegs = [cyl(pd, M.brk_under + M.brk_t + M.peg_proud + 0.01, (sx * M.brk_hole_dx, 0, z0))
+            for sx in (1, -1)]
+    s = s.fuse(pegs)
+    cuts = []
     label = text_solid("%.1f" % gap, 4.0, 0.6, S.label_font)
     if label is not None:
         ly = (cy - l2 + (-R + M.key_d + S.fit_slide)) / 2
         if ly + 2.5 < cy - l2 - 0.8:
             cuts.append(mv(label, 0, ly, H - 0.6))
-    return cut(s, cuts)
+    return clean(cut(s, cuts)) if cuts else clean(s)
 
 
 def mag_cap():
@@ -205,7 +214,15 @@ def reference(gap=None):
     ref.append(("magnet", cyl(M.rod_d, M.rod_l, (-M.rod_l / 2, 0, M.z_mag + M.rod_d / 2),
                               (1, 0, 0))))
     cx, cy = -M.brk_chip_dx, -M.brk_chip_dy
-    ref.append(("breakout", box(cx - M.brk_w / 2, cx + M.brk_w / 2, cy - M.brk_l / 2,
-                                cy + M.brk_l / 2, bt - M.brk_t, bt)))
+    board = box(cx - M.brk_w / 2, cx + M.brk_w / 2, cy - M.brk_l / 2,
+                cy + M.brk_l / 2, bt - M.brk_t, bt)
+    board = cut(board, [cyl(M.brk_hole_d, M.brk_t + 1, (sx * M.brk_hole_dx, 0, bt - M.brk_t - 0.5))
+                        for sx in (1, -1)])
+    ref.append(("breakout", board))
     ref.append(("tmag5273", box(-1.45, 1.45, -0.8, 0.8, bt, bt + M.brk_chip_h)))
+    # side-entry JST PH 4-pin on the +Y edge (12.4 wide, 7.9 deep, about 6 tall) and the
+    # mated plug's envelope past the edge; keeps the build's clash check honest
+    ye = cy + M.brk_l / 2
+    ref.append(("jst_header", box(cx - 6.2, cx + 6.2, ye - 7.9, ye, bt, bt + 6.0)))
+    ref.append(("jst_plug", box(cx - 5.0, cx + 5.0, ye + 0.01, ye + M.brk_plug_out, bt + 0.5, bt + 5.5)))
     return ref

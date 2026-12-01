@@ -8,16 +8,16 @@ Sizes in print orientation. Mass is solid ASA.
 
 | part | x | y | z (mm) | g solid | overhang mm2 | checks |
 |---|---|---|---|---|---|---|
-| mv_body | 82.8 | 62.3 | 27.0 | 23 | 11 | ok |
-| mv_carrier_1p5 | 47.4 | 42.6 | 11.5 | 19 | 0 | ok |
-| mv_carrier_2p5 | 47.4 | 42.6 | 10.5 | 17 | 0 | ok |
-| mv_carrier_3p5 | 47.4 | 42.6 | 9.5 | 15 | 0 | ok |
-| mv_lid | 61.1 | 62.8 | 18.0 | 9 | 72 | ok |
+| mv_body | 90.8 | 70.3 | 27.0 | 26 | 11 | ok |
+| mv_carrier_1p5 | 55.4 | 50.6 | 12.2 | 27 | 0 | ok |
+| mv_carrier_2p5 | 55.4 | 50.6 | 11.2 | 25 | 0 | ok |
+| mv_carrier_3p5 | 55.4 | 50.6 | 10.2 | 22 | 0 | ok |
+| mv_lid | 68.0 | 70.8 | 18.0 | 11 | 72 | ok |
 | mv_mag_cap | 12.2 | 12.2 | 9.6 | 1 | 12 | ok |
 | mv_shim | 7.6 | 7.6 | 1.2 | 0 | 0 | ok |
-| mv_spacer | 7.6 | 7.6 | 8.3 | 0 | 0 | ok |
+| mv_spacer | 7.6 | 7.6 | 8.0 | 0 | 0 | ok |
 | mv_vane_rotor | 208.0 | 39.5 | 47.2 | 40 | 126 | ok |
-| tpu_mv_lid_gasket | 59.1 | 59.8 | 0.8 | 0 | 0 | ok |
+| tpu_mv_lid_gasket | 66.0 | 67.8 | 0.8 | 1 | 0 | ok |
 
 Overhang on `mv_mag_cap` is the flat top of the groove's teardrop roof and the floor round the screw-head bore, both short bridges.
 

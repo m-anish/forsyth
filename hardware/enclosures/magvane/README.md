@@ -6,15 +6,29 @@ and resistor ladder. It is **not part of the station kit**. The reed vanes in
 [`../station`](../station/README.md) are what gets built; this is here to find
 out whether a magnetic vane is worth a future revision.
 
-**Status (2026-11-23): first design pass. Every part passes the build checks
-and nothing collides, but nothing has been printed or bench-tested, and the
-breakout's dimensions are placeholders.**
+**Status (2026-12-01): second design pass. The breakout is now modelled from
+Evelta's photo, which has scale bars (see below). Every part passes the build
+checks and nothing collides, including the JST plug. Nothing has been printed or
+bench-tested yet.**
 
-![section](docs/magvane-section.png)
+![section](docs/magvane-section-yz.png)
 
-*Half section through the axis. The 4 × 10 mm rod magnet (red) lies in a groove
-across a printed cap (orange) on the shaft screw's head. The TMAG5273 (black) is
-on the breakout (green) in the carrier (blue), 2.5 mm below the rod.*
+*Section through the axis, gland on the right (+Y). The 4 × 10 mm rod magnet
+(red) lies in a groove across a printed cap (orange) on the shaft screw's head
+(dark grey). The TMAG5273 (black) is on the breakout (green) in the 2.5 mm
+carrier (blue). The JST header (cream) and the mated plug (yellow) face the
+gland.*
+
+![carrier top](docs/magvane-carrier-top.png)
+
+*Top view, cut just under the board. The chip sits at the far end of the board
+from the JST, so the board is offset 7.6 mm toward the gland to put the chip on
+the axis (red). Two pegs in the carrier come up through the board's holes on
+either side of the chip. The orange circle is the magnet cap's sweep.*
+
+Drawn by [`docs/tools/sections.py`](docs/tools/sections.py) and
+`draw_sections.py`, headless. The older render below is from the first pass,
+before the cavity grew from 24 to 28 mm.
 
 ![overview](docs/magvane-iso.png)
 
@@ -75,26 +89,54 @@ Check each rod before fitting it: a compass carried along it should flip
 between the two ends and stay quiet along the sides. If the poles are on the
 sides instead, the rod has to stand upright, and this cap is the wrong one.
 
-## Measure these before printing
+## The breakout (measured from the photo, 2026-12-01)
 
-The 7Semi breakout (Evelta BO-10158) has no published drawing. Set these in
-[`mv_params.py`](mv_params.py) from the real board, then rebuild:
+The 7Semi breakout (Evelta BO-10158) has no published drawing. Evelta's product
+photo has the board on a 1 mm grid with 20 mm and 17 mm scale bars, which gives
+about 30 px per mm. These numbers come from that photo, read to about 0.1 mm:
 
-- **`brk_w`, `brk_l`:** board size. The JST plug edge goes on +Y, toward the
-  gland.
-- **`brk_chip_dx`, `brk_chip_dy`:** where the chip sits relative to the board
-  centre. This is what puts the chip on the axis. The model says 0.5 mm off
-  costs under half a degree, so measure to about 0.2 mm; `cal()` shows any
-  big miss as a swing in |B| round the turn.
-- **Tall parts near the chip:** the cap sweeps a 6.1 mm radius only 1.5 mm
-  above the chip on the thinnest gap. The JST plug or anything else taller
-  than the chip package must sit outside about 7 mm from the chip. Nothing
-  models those parts, so check this by eye.
-- **Check the board for three parts:**
-  - A **power LED** would burn about 1 mA. Remove it.
-  - An **LDO** would add quiescent current. Note it, and bypass it if you can.
-  - **Pull-ups:** note their value. On the station bus they sit in parallel
-    with Board B's 10 k.
+| | measured | in `mv_params.py` |
+|---|---|---|
+| board | 20.0 × 16.7 mm | `brk_l`, `brk_w` |
+| chip centre from board centre | 7.6 mm away from the JST end, on the centre line | `brk_chip_dy = -7.6`, `brk_chip_dx = 0` |
+| mounting holes | 2, about M2, 6.2 mm either side of the chip, on the chip's line | `brk_hole_dx`, `brk_hole_d` |
+| connector | side-entry JST PH 4-pin (2.0 mm pitch), 12.4 wide, 7.9 deep | the header and the plug are modelled, so the clash check covers them |
+
+What this changed in the model:
+
+- **The cavity grew from 24 to 28 mm radius.** With the chip on the axis, the
+  board reaches 17.6 mm toward the gland. At 24 mm the JST header's face was
+  1.3 mm from the locknut, with no room for the plug.
+- **Two pegs locate the board.** The holes sit either side of the chip, so
+  pegs through them set the chip on the axis directly. The pocket only has to
+  be roughly right. The pegs stand 0.8 mm proud of the board. Melt the tips
+  over with a soldering iron, or use a dot of CA. Either is metal-free near
+  the magnet.
+
+Check with calipers when the board arrives, then rebuild:
+
+- **The chip-to-hole spacing and `brk_chip_dy`.** The model says 0.5 mm off
+  the axis costs under half a degree. `cal()` shows any big miss as a swing
+  in |B| round the turn.
+- **`brk_hole_d`.** The pegs are 0.3 mm under it.
+- **`brk_plug_out`** (5 mm now). How far the mated plug and its wire bend
+  reach past the board's edge. The build checks it against the locknut.
+
+On the board, from the photo:
+
+- **No LDO.** VIN goes straight to the chip, so feed it 3.3 V only. It also
+  means there's no regulator quiescent current.
+- **A PWR LED with a 1 k resistor ("01B").** It burns about 1 mA, so remove
+  the LED or the resistor.
+- **Two 2.2 k pull-ups ("222").** On the station bus they sit in parallel with
+  Board B's 10 k, making about 1.8 k. That still sinks under 3 mA, so it is
+  allowed, and it speeds up the edges on the long run. Scope it anyway (test
+  plan step 6).
+- **A 10 k ("01C") and one capacitor.** The 10 k is probably on INT.
+- **The marking "52A1"** looks like the A1 variant (0x35). `info()` confirms it.
+- **Tall parts near the chip:** only 0603-size passives within 7 mm. They are
+  lower than the chip package, so the cap clears them. The JST header starts
+  9.8 mm from the chip.
 
 ## Change something
 
@@ -138,9 +180,9 @@ shaft screw and rotor. The differences:
    the north offset stays small. `cal()` takes out whatever is left.
 3. **Gland and cable.** Fit the gland and its locknut before the carrier.
    Bring the 4-core cable in and plug it into the breakout.
-4. **Breakout into the carrier.** Seat the breakout in its pocket, JST edge
-   toward the gland. Hold it with a dot of hot glue at two corners, not over
-   the chip.
+4. **Breakout into the carrier.** Remove the PWR LED first. Seat the breakout
+   over the two pegs, JST edge toward the gland. Melt the peg tips over with a
+   soldering iron, or put a dot of CA on each. Keep both off the chip.
 5. **Carrier into the housing.** Drop it in with its notch on the rib, then
    close the lid.
 

@@ -15,17 +15,29 @@ import math
 import params as S       # the station's params.py (build.py puts it on sys.path)
 
 # -------------------------------------- 7Semi TMAG5273 breakout (Evelta BO-10158)
-# MEASURE: Evelta lists no dimensions. These are typical for a small sensor breakout.
-brk_w = 20.0             # board edge along X (kit frame), mm
-brk_l = 20.0             # board edge along Y; the JST plug is on the +Y edge
+# Measured 2026-12-01 from Evelta's photo on a 1 mm grid with 20 mm / 17 mm scale bars
+# (30.1 px/mm; read to about 0.1 mm). Check with calipers when the board arrives:
+# the chip offset is the number that matters.
+#   Board 20.0 x 16.7 mm, side-entry JST PH 4-pin (2.0 mm pitch) on one 16.7 mm edge.
+#   The chip (SOT-23-6, marked "52A1") sits at the far end from the JST, on the
+#   board's centre line, between two plated holes (about M2) 6.2 mm either side of it.
+#   On the board: two 2.2 k pull-ups ("222"), a PWR LED with a 1 k ("01B"), a 10 k
+#   ("01C"), one cap. No LDO: VIN goes straight to the chip, so feed it 3.3 V only.
+brk_w = 16.7             # board edge along X (kit frame), mm
+brk_l = 20.0             # board edge along Y; the JST header is on the +Y edge
 brk_t = 1.6
-brk_chip_dx = 0.0        # chip centre minus board centre, X. MEASURE
-brk_chip_dy = 0.0        # chip centre minus board centre, Y. MEASURE
+brk_chip_dx = 0.0        # chip centre minus board centre, X (on the centre line)
+brk_chip_dy = -7.6       # chip centre minus board centre, Y: 7.6 mm away from the JST end
 brk_chip_h = 1.45        # SOT-23-6 (DBV) body height above the board, datasheet max
 tmag_die_depth = 0.65    # Hall plate below the top of the package (estimate, for the field figure)
 brk_under = 1.5          # relief under the board for solder joints and back-side parts
 brk_lip = 1.2            # rim the board rests on round that relief
-brk_plug_w = 10.0        # notch for the JST plug and its cable, toward the gland
+brk_plug_w = 13.0        # notch for the JST header (12.4 wide) and its cable, toward the gland
+brk_plug_out = 5.0       # mated plug plus wire bend past the board's JST edge. MEASURE
+brk_hole_dx = 6.2        # the two holes, either side of the chip along X (chip-relative)
+brk_hole_d = 2.2         # hole bore. MEASURE (ring OD about 3.3)
+peg_fit = 0.3            # printed peg is this much under the hole
+peg_proud = 0.8          # peg tip above the board top: melt it over with an iron, or a dot of CA
 
 # --------------------------------------------------------------- magnet ---
 # A rod magnetised along its length (poles on the round ends), lying flat across
@@ -50,7 +62,9 @@ air_gaps = (1.5, 2.5, 3.5)
 min_carrier_h = 5.0      # thinnest carrier worth printing (it holds the board pocket)
 
 # ------------------------------------------------------------- housing ---
-mv_r_in = 24.0           # cavity radius: room for the breakout's corners
+mv_r_in = 28.0           # cavity radius: the chip is 7.6 mm off the board's centre, so the
+                         # board reaches 17.6 mm toward the gland and the plug needs room
+                         # past that before the locknut (was 24 with a placeholder board)
 mv_ear_angles = (30.0, 150.0, 270.0)   # lid screws, clear of the foot tabs and the gland
 mv_gland_angle = 90.0    # cable gland on +Y, across the profile the foot sits on
 gland_keepout = 5.0      # locknut plus thread inside the wall at the gland: the carrier stops short
@@ -140,13 +154,18 @@ def validate():
             problems.append(msg)
 
     half_x = brk_w / 2 + abs(brk_chip_dx) + 0.3
-    half_y = brk_l / 2 + abs(brk_chip_dy) + 0.3
-    need(math.hypot(half_x, half_y) <= mv_r_in - S.fit_slide - 0.8,
+    y_plug = brk_l / 2 - brk_chip_dy + 0.15           # JST edge of the board, kit +Y
+    y_back = brk_l / 2 + brk_chip_dy + 0.15           # far edge, toward the key rib at -Y
+    need(math.hypot(half_x, y_plug) <= mv_r_in - S.fit_slide - 0.8,
          "breakout corners hit the cavity wall; raise mv_r_in or check brk_w/brk_l")
-    need(half_y <= flat_y - 0.8,
-         "breakout runs into the gland's locknut; raise mv_r_in or lower gland_keepout")
-    need(half_y <= mv_r_in - key_d - 1.5,
+    need(y_plug + brk_plug_out <= flat_y,
+         "no room for the JST plug before the gland's locknut; raise mv_r_in")
+    need(y_back <= mv_r_in - key_d - 1.5,
          "breakout runs into the key rib at -Y; raise mv_r_in")
+    need(brk_hole_dx + brk_hole_d / 2 + 0.6 <= brk_w / 2,
+         "locating holes run off the board; check brk_hole_dx")
+    need(peg_proud <= brk_chip_h + min(air_gaps) - 0.8,     # pegs sit under the cap's sweep
+         "locating peg tips would reach the magnet cap; lower peg_proud")
     for gap in air_gaps:
         need(carrier_h(gap) >= min_carrier_h - 0.01,
              f"carrier for the {gap} mm gap is only {carrier_h(gap):.1f} mm")
