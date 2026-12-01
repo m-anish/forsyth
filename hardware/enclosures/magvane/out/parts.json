@@ -45,20 +45,6 @@
    "color": "white"
   },
   {
-   "name": "mv_shim",
-   "file": "print/mv_shim.3mf",
-   "qty": 1,
-   "material": "ASA",
-   "color": "white"
-  },
-  {
-   "name": "mv_spacer",
-   "file": "print/mv_spacer.3mf",
-   "qty": 1,
-   "material": "ASA",
-   "color": "white"
-  },
-  {
    "name": "mv_vane_rotor",
    "file": "print/mv_vane_rotor.3mf",
    "qty": 1,

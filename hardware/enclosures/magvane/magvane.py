@@ -4,10 +4,14 @@ Every part is returned in its PRINT orientation (z = 0 on the bed).
 place() puts them together in the kit frame: rotor axis on Z, z = 0 at the
 underside of the housing floor, foot tabs along +/-X, gland on +Y.
 
-The lid's bearing tower and the vane rotor come from ../station/wind.py, so
-the rotor that turns here is the reed kit's rotor (plus a dial pointer). Its
+The lid's bearing tower comes from ../station/wind.py, and the vane rotor has
+the reed kit's outline (plus a dial pointer), so the two vanes fly alike. Its
 radial magnet pocket stays empty: the sensing magnet sits on the axis, in a cap
-on the shaft screw's head.
+on the bottom of the axle.
+
+The axle is a plain 5 mm rod with both inner races bonded to it (Loctite 641),
+not the reed kit's M5 screw, spacer and shim: nothing clamps the stack, so there
+is no play to set with a nut. The rotor holds it with an M3 grub screw.
 """
 import params as S
 import mv_params as M
@@ -126,27 +130,80 @@ def carrier(gap):
 
 
 def mag_cap():
-    """Slides over the shaft screw's head. The rod lies in a groove across its open
+    """Glued onto the axle's bottom end. The rod magnet lies in a groove across its open
     underside, along X, its middle on the axis and its underside flush with the cap.
+    A lip on top touches only the lower bearing's inner race: pushed up against it,
+    the cap sits at the height the air gaps are worked out from.
     Printed groove down: the groove's teardrop roof needs no support."""
     od = M.cap_od
-    hh = S.shaft_head_h - M.cap_short
     d = M.rod_d + M.mag_fit
     L = M.rod_l + M.mag_fit
     zc = M.rod_d / 2                                          # rod axis above the cap's underside
-    s = cyl(od, M.cap_h)
+    H = M.cap_h
+    s = fuse([cyl(od, H), cyl(S.race_od, S.lip_h + 0.01, (0, 0, H - 0.01))])
     cuts = [teardrop(d, L, (-L / 2, 0, zc), "x"),
             box(-L / 2, L / 2, -d / 2, d / 2, -0.01, zc),     # open below the rod's axis
-            cyl(S.shaft_head_d + M.cap_fit, hh + 0.01, (0, 0, M.groove_h + M.cap_floor))]
+            cyl(M.axle_d + M.axle_fit_cap, M.axle_in_cap + S.lip_h + 0.01,
+                (0, 0, H - M.axle_in_cap))]                   # blind bore for the axle
     # rim notch on the groove's line, at the top: point it along the vane's spine
-    cuts.append(box(od / 2 - 0.6, od / 2 + 1, -0.5, 0.5, M.cap_h - 1.0, M.cap_h + 0.01))
+    cuts.append(box(od / 2 - 0.6, od / 2 + 1, -0.5, 0.5, H - 1.0, H + 0.01))
     return cut(s, cuts)
 
 
 # ------------------------------------------------------------- vane rotor ---
+def _station_rotor_shell():
+    """The station's vane rotor (hub, flange, web, spine, fin, nose, ballast slot,
+    lip on the inner race) without its M5 bore and nut slot. Same outline as
+    wind.vane_rotor_use(), so the two vanes still fly alike."""
+    g, ht, zc, rc, rh, z_ht, cone_h, z_top = wind._vane_dims()
+    b = S.vane_boom
+    rf = S.vane_flange_r
+    fl = S.rotor_flange_h
+    parts = [cyl(2 * rh, z_ht - g, (0, 0, g)),
+             cone(2 * rh, 2.0, cone_h, (0, 0, z_ht))]
+    if rf > rh + 0.01:
+        parts.append(cyl(2 * rf, fl, (0, 0, g)))
+        parts.append(cone(2 * rf, 2 * rh, rf - rh, (0, 0, g + fl)))
+    parts.append(box(-rh, rh, -1.5, 1.5, z_ht, z_top - 0.01))               # web
+    parts.append(box(-(S.vane_nose - 30), S.vane_tail, -b / 2, b / 2, z_top - b, z_top))
+    parts.append(box(S.vane_tail - S.vane_fin_len, S.vane_tail,
+                     -S.vane_fin_t / 2, S.vane_fin_t / 2, S.vane_fin_clear, z_top))
+    n = S.vane_nose
+    nose = [(-(n - 30), -b / 2), (-(n - 26), -7), (-(n - 8), -7), (-n, 0),
+            (-(n - 8), 7), (-(n - 26), 7), (-(n - 30), b / 2)]
+    parts.append(prism(nose, b, "xy", z_top - b))
+    s = fuse(parts)
+    s = cut(s, [cyl(2 * rc, zc - g + 0.01, (0, 0, g - 0.01))])
+    s = fuse([s, cyl(S.race_od, S.lip_h + 0.01, (0, 0, ht))])
+    return s
+
+
+def _rotor_on_axle():
+    """The rotor gripping the axle: a bore up from the tower top, and an M3 grub screw
+    in a heat-set insert pressing on the axle from +Y. Turn the vane to set north
+    before tightening (or file a small flat on a soft axle, under the grub)."""
+    g, ht, zc, rc, rh, z_ht, cone_h, z_top = wind._vane_dims()
+    s = _station_rotor_shell()
+    n = S.vane_nose
+    ml = S.vane_mag_len
+    mw = S.mag_d + 0.2
+    zg = zc + M.grub_up
+    ins = S.m3_insert_l + 1.0                                 # insert pocket depth
+    cuts = [
+        cyl(M.axle_d + M.axle_fit_hub, M.axle_in_hub + 1.5, (0, 0, ht - 0.01)),  # 1.5 slack
+        cyl(S.m3_insert_d, ins + 1.0, (0, rh - ins, zg), (0, 1, 0)),           # insert
+        cyl(S.m3_clear, rh, (0, 0, zg), (0, 1, 0)),                            # grub's way in
+        box(S.vane_reed_r - ml / 2, S.vane_reed_r + ml / 2, -mw / 2, mw / 2,
+            g - 0.01, g + S.mag_d + 0.3),     # the reed kit's magnet pocket: stays empty
+        obround(S.m5_clear, 12.0, S.vane_boom + 0.02,
+                (-(n - 17), 0, z_top - S.vane_boom - 0.01)),                  # ballast slot
+    ]
+    return cut(s, cuts)
+
+
 def vane_rotor_use():
-    """The station's vane rotor plus a pointer on its flange, nose side (-X)."""
-    s = wind.vane_rotor_use()
+    """The rotor on the axle plus a pointer on its flange, nose side (-X)."""
+    s = _rotor_on_axle()
     rf = S.vane_flange_r
     g = S.rotor_gap
     tip = rf + M.pointer_len
@@ -171,8 +228,6 @@ def parts():
         "mv_lid": lid(),
         "tpu_mv_lid_gasket": lid_gasket(),
         "mv_mag_cap": mag_cap(),
-        "mv_spacer": wind.spacer(),
-        "mv_shim": wind.shim(),
         "mv_vane_rotor": vane_rotor(),
     }
     for gap in M.air_gaps:
@@ -195,22 +250,19 @@ def place(p):
         ("tpu_mv_lid_gasket", mv(p["tpu_mv_lid_gasket"], 0, 0, M.body_h)),
         ("mv_lid", mv(p["mv_lid"], 0, 0, zl)),
         ("mv_vane_rotor", mv(vane_rotor_use(), 0, 0, zl + S.wind_lid_t)),
-        ("mv_shim", mv(p["mv_shim"], 0, 0, zl - S.shim_h)),
-        ("mv_spacer", mv(p["mv_spacer"], 0, 0, zl + S.brg_w)),
         ("mv_mag_cap", mv(p["mv_mag_cap"], 0, 0, M.z_mag)),
         (key, mv(p[key], 0, 0, S.wind_floor)),
     ]
 
 
 def reference(gap=None):
-    """Bought-in parts in place: bearings, shaft screw, magnet, breakout and chip."""
+    """Bought-in parts in place: bearings, axle, magnet, breakout and chip."""
     gap = nominal_gap() if gap is None else gap
     zl = M.z_lid
     bt = M.board_top(gap)
     ref = [("bearing_%d" % (i + 1), tube(S.brg_od, S.brg_id, S.brg_w, (0, 0, z)))
            for i, z in enumerate((zl, zl + S.brg_w + S.brg_sep))]
-    ref.append(("shaft_head", cyl(S.shaft_head_d, S.shaft_head_h, (0, 0, M.z_head))))
-    ref.append(("shaft", cyl(S.brg_id, S.shaft_len, (0, 0, zl - S.shim_h))))
+    ref.append(("axle", cyl(M.axle_d, M.axle_len, (0, 0, M.z_axle))))
     ref.append(("magnet", cyl(M.rod_d, M.rod_l, (-M.rod_l / 2, 0, M.z_mag + M.rod_d / 2),
                               (1, 0, 0))))
     cx, cy = -M.brk_chip_dx, -M.brk_chip_dy

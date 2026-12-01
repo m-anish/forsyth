@@ -7,15 +7,16 @@ and resistor ladder. It is **not part of the station kit**. The reed vanes in
 out whether a magnetic vane is worth a future revision.
 
 **Status (2026-12-01): second design pass. The breakout is now modelled from
-Evelta's photo, which has scale bars (see below). Every part passes the build
+Evelta's photo, which has scale bars (see below). The shaft is now a bonded 5 mm rod
+instead of the reed kit's M5 screw. Every part passes the build
 checks and nothing collides, including the JST plug. Nothing has been printed or
 bench-tested yet.**
 
 ![section](docs/magvane-section-yz.png)
 
 *Section through the axis, gland on the right (+Y). The 4 × 10 mm rod magnet
-(red) lies in a groove across a printed cap (orange) on the shaft screw's head
-(dark grey). The TMAG5273 (black) is on the breakout (green) in the 2.5 mm
+(red) lies in a groove across a printed cap (orange) glued on the bottom of the
+5 mm axle (dark grey). The axle's end stays 3 mm above the magnet. The TMAG5273 (black) is on the breakout (green) in the 2.5 mm
 carrier (blue). The JST header (cream) and the mated plug (yellow) face the
 gland.*
 
@@ -27,10 +28,21 @@ the axis (red). Two pegs in the carrier come up through the board's holes on
 either side of the chip. The orange circle is the magnet cap's sweep.*
 
 Drawn by [`docs/tools/sections.py`](docs/tools/sections.py) and
-`draw_sections.py`, headless. The older render below is from the first pass,
-before the cavity grew from 24 to 28 mm.
+`draw_sections.py`, headless.
+
+![cutaway](docs/magvane-cutaway.png)
+
+*Cutaway in FreeCAD, the +X half removed: rotor (teal) on the axle (dark
+steel), the two 625s (silver) in the lid's tower, the magnet cap (orange)
+with the rod magnet (red) over the chip on the breakout (green), and the
+carrier (blue). The grub screw's hole is the horizontal bore in the hub.*
 
 ![overview](docs/magvane-iso.png)
+
+To look round it yourself, run
+[`docs/tools/show_in_freecad.py`](docs/tools/show_in_freecad.py) in FreeCAD's
+Python console (the line to paste is at its top). It opens `out/magvane.FCStd`
+with every part shown and colour-coded.
 
 ## Why it is worth testing
 
@@ -48,11 +60,26 @@ POWER_DOWN. Check the datasheet's asynchronous pin table first.
 ## What is shared with the station, and what is not
 
 `build.py` imports `../station/lib.py`, `params.py` and `wind.py` and never
-changes them. That gives this prototype the **same bearings, shaft screw,
-bearing tower and vane rotor** as the reed kit, so the two vanes are
-mechanically identical apart from how they sense. The rotor here adds a
-small pointer on its flange for the lid dial. Its radial magnet pocket stays
-empty.
+changes them. That gives this prototype the **same bearings, bearing tower
+and vane rotor outline** as the reed kit, so the two vanes fly alike. The
+rotor here adds a small pointer on its flange for the lid dial, and its radial
+magnet pocket stays empty.
+
+**What it does not share is the shaft (changed 2026-12-01).** The reed kit
+clamps its bearings with an M5 screw, a printed spacer and a shim. How much play
+that leaves depends on how hard the nut is turned and on the spacer's printed
+length. Here the axle is a **plain 5 mm rod with both inner races bonded to it**
+(Loctite 641), so nothing clamps the stack:
+
+- **No spacer or shim.** Their printed lengths no longer matter.
+- **No sideways slop.** A ground rod sits in the 5.000 mm bore with about 0.01 mm
+  of gap. A screw shank is allowed to be as small as 4.82 mm.
+- **No steel screw head above the magnet.** The axle's end stops 3 mm above it.
+- **The rotor grips the top of the axle with an M3 grub screw** in a heat-set
+  insert. Turn the vane to any angle before tightening it.
+
+If the rod works out here, the same change suits the reed kit: nothing bigger
+than 5 mm has to pass its PCB's 9.15 mm hole.
 
 The prototype has its own parts:
 
@@ -66,9 +93,13 @@ The prototype has its own parts:
 - **Carriers (`mv_carrier_1p5`, `_2p5`, `_3p5`):** one per air gap. Each
   holds the breakout so its chip sits on the axis. A rib in the housing keys
   the carrier's rotation, and the gap value is engraved on top.
-- **Magnet cap (`mv_mag_cap`):** slides over the shaft screw's head. The
-  rod lies in a groove across its underside, its middle on the axis and its
-  underside flush with the cap. Glue both.
+- **Magnet cap (`mv_mag_cap`):** epoxied onto the bottom of the axle. The
+  rod magnet lies in a groove across its underside, its middle on the axis and
+  its underside flush with the cap. A lip on top touches only the lower
+  bearing's inner race. Pushing the cap up against it sets the magnet's height,
+  and every air gap is worked out from that.
+- **Rotor (`mv_vane_rotor`):** the reed kit's outline, with a 5 mm bore, an M3
+  insert and grub screw on +Y, and the dial pointer.
 
 ## Why a rod, and why lying down
 
@@ -154,36 +185,57 @@ To try a change without writing files:
 Listed in `out/report.md`:
 
 - 2 × 625ZZ bearings
-- M5 × 40 part-threaded SHCS in **A2 stainless**, and an M5 nut. A plain
-  steel head above the rod changes the field; stainless keeps that small
-  and repeatable.
+- 5 mm rod, 34 mm long, as the axle. Order placed 2026-12-01 from Invento:
+  - **SS202, hard chromed:** nearly non-magnetic, so it's the one for here.
+  - **EN31:** use it if the SS rod measures loose.
+  - Either way it should read 4.98–5.00 mm and a 625 should slide on without
+    rocking.
+  - Cut it square (a cut-off wheel for EN31) and deburr the ends.
+- Loctite 641 (bearing retainer, medium strength) for the two inner races.
+  Epoxy for the magnet cap.
+- 1 × M3 × 10 grub screw, and one more M3 heat-set insert, for the rotor.
 - 4 mm × 10 mm N52 rod magnet, poles on the ends (Magneticks "4 x 10mm",
   ₹399 for 30). N52 is usually rated to 80 °C, so keep the cap light-coloured.
 - The breakout, or a bare TMAG5273**A1**QDBVR (Evelta, about ₹46). The A1
   variant sits at I2C address 0x35. The D1 variant is 0x44, which clashes with
   Board B's SHT4x.
 - PG7 gland
-- 3 × M3 heat-set inserts and screws
+- 3 × M3 heat-set inserts and screws for the lid
 - 2 × M5 button heads and T-nuts
 
 ## Assembly
 
-Follow the station guide's vane steps for the lid, bearings, shim, spacer,
-shaft screw and rotor. The differences:
+Press both bearings into the lid's tower as in the station guide. Then:
 
-1. **Rod into the cap.** Press the rod into the groove until it sits flush
-   with the cap's underside, centred end to end, and fix it with CA or epoxy.
-   The groove's ends hold it if the glue lets go.
-2. **Cap onto the screw head.** Before the screw goes up through the lid,
-   slide the cap onto the head and glue it. The rim notch marks the groove's
-   line: point it along the vane's spine, so the rod lies along the vane and
-   the north offset stays small. `cal()` takes out whatever is left.
-3. **Gland and cable.** Fit the gland and its locknut before the carrier.
+1. **Magnet into the cap.** Press the rod magnet into the groove until it sits
+   flush with the cap's underside, centred end to end, and fix it with CA or
+   epoxy. The groove's ends hold it if the glue lets go.
+2. **Dry-fit the axle.** Slide it through both bearings. Each inner race
+   should slide on with no rocking. If one rocks, try the other rod.
+3. **Bond the axle.**
+   - Clean the axle and both bores with isopropyl alcohol.
+   - Set the axle so it sticks out **5.5 mm below the lid's underside**,
+     about 10.5 mm above the tower top. That leaves the cap and the rotor a
+     little slack.
+   - Put one small drop of Loctite 641 where the axle enters each inner race,
+     on the top face of the upper race and the bottom face of the lower one.
+     It wicks into the fit. Use very little and wipe off the excess: 641 that
+     creeps past a shield locks the bearing.
+   - Leave it a full day with the lid level. Chrome and stainless cure slowly.
+4. **Rotor on.** Fit an M3 insert in the hub's side hole. Slide the rotor
+   down until its lip sits on the upper inner race, then snug the M3 × 10 grub
+   screw.
+5. **Cap on.** Epoxy the cap onto the axle's bottom end and push it up until
+   its lip touches the lower inner race. Keep the epoxy off the bearing. The rim
+   notch marks the groove's line: point it along the vane's spine, so the
+   magnet lies along the vane and the north offset stays small. `cal()` takes
+   out whatever is left.
+6. **Gland and cable.** Fit the gland and its locknut before the carrier.
    Bring the 4-core cable in and plug it into the breakout.
-4. **Breakout into the carrier.** Remove the PWR LED first. Seat the breakout
+7. **Breakout into the carrier.** Remove the PWR LED first. Seat the breakout
    over the two pegs, JST edge toward the gland. Melt the peg tips over with a
    soldering iron, or put a dot of CA on each. Keep both off the chip.
-5. **Carrier into the housing.** Drop it in with its notch on the rib, then
+8. **Carrier into the housing.** Drop it in with its notch on the rib, then
    close the lid.
 
 ## Bench logger
@@ -223,7 +275,7 @@ Record each result in a table here as it comes in.
 2. **Air gap** (each carrier: 1.5, 2.5, 3.5 mm)
    - Run `cal()` and note the worst and rms error and the |B| swing.
    - Compare |B| with the report's estimate (52 / 39 / 30 mT for the bare
-     rod). The difference is the steel screw head's effect.
+     rod). The difference shows how much the axle's end bends the field.
    - Pick the gap with the lowest error that keeps |B| inside one range with
      margin.
 3. **Centring**
@@ -246,9 +298,12 @@ Record each result in a table here as it comes in.
 
 ## Open questions
 
-- How much does the steel screw head shift and shape the field? It is
-  just above the rod, so it turns with it. That should cost a fixed offset,
-  not a varying error, but the bench decides.
+- How much does the axle's end shift and shape the field? It sits 3 mm
+  above the magnet and turns with it. That should cost a fixed offset, not a
+  varying error, and less with SS202 than with EN31, but the bench decides.
+- Does the bonded axle stay free of play outdoors? Rock the vane tip by hand
+  before and after a month on the mast. If it holds, the reed kit gets the
+  same axle.
 - How much do rods vary from one to the next? Run `cal()` with two or three
   rods in the same cap and carrier: the spread in |B| shows it.
 - If this goes into a revision, a small round PCB with the bare chip, two

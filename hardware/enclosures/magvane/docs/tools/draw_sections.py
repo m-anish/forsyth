@@ -4,9 +4,9 @@ from PIL import Image, ImageDraw, ImageFont
 d=json.load(open(sys.argv[1])); outdir=sys.argv[2]
 col={"mv_body":(150,150,150),"mv_carrier_2p5":(70,110,200),"breakout":(40,150,60),"tmag5273":(0,0,0),
      "jst_header":(235,235,225),"jst_plug":(250,200,90),"mv_mag_cap":(240,140,40),"magnet":(210,40,40),
-     "mv_lid":(170,170,170),"shaft_head":(110,110,120),"mv_shim":(200,200,200),"mv_vane_rotor":(90,170,170),"mv_spacer":(200,200,200),"tpu_mv_lid_gasket":(60,60,60)}
+     "mv_lid":(170,170,170),"axle":(110,110,120),"mv_shim":(200,200,200),"mv_vane_rotor":(90,170,170),"mv_spacer":(200,200,200),"tpu_mv_lid_gasket":(60,60,60)}
 FILES={"top":"magvane-carrier-top.png","side":"magvane-section-yz.png"}
-order=["mv_body","mv_lid","tpu_mv_lid_gasket","mv_carrier_2p5","breakout","jst_header","jst_plug","tmag5273","mv_shim","shaft_head","mv_mag_cap","magnet","mv_spacer","mv_vane_rotor"]
+order=["mv_body","mv_lid","tpu_mv_lid_gasket","mv_carrier_2p5","breakout","jst_header","jst_plug","tmag5273","mv_mag_cap","axle","magnet","mv_spacer","mv_vane_rotor"]
 try: font=ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc",22)
 except Exception: font=None
 def render(view,name,ax,rng,S=14):

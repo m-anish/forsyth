@@ -9,17 +9,15 @@ Sizes in print orientation. Mass is solid ASA.
 | part | x | y | z (mm) | g solid | overhang mm2 | checks |
 |---|---|---|---|---|---|---|
 | mv_body | 90.8 | 70.3 | 27.0 | 26 | 11 | ok |
-| mv_carrier_1p5 | 55.4 | 50.6 | 12.2 | 27 | 0 | ok |
-| mv_carrier_2p5 | 55.4 | 50.6 | 11.2 | 25 | 0 | ok |
-| mv_carrier_3p5 | 55.4 | 50.6 | 10.2 | 22 | 0 | ok |
+| mv_carrier_1p5 | 55.4 | 50.6 | 10.5 | 23 | 0 | ok |
+| mv_carrier_2p5 | 55.4 | 50.6 | 9.5 | 20 | 0 | ok |
+| mv_carrier_3p5 | 55.4 | 50.6 | 8.5 | 18 | 0 | ok |
 | mv_lid | 68.0 | 70.8 | 18.0 | 11 | 72 | ok |
-| mv_mag_cap | 12.2 | 12.2 | 9.6 | 1 | 12 | ok |
-| mv_shim | 7.6 | 7.6 | 1.2 | 0 | 0 | ok |
-| mv_spacer | 7.6 | 7.6 | 8.0 | 0 | 0 | ok |
-| mv_vane_rotor | 208.0 | 39.5 | 47.2 | 40 | 126 | ok |
+| mv_mag_cap | 12.2 | 12.2 | 13.2 | 1 | 12 | ok |
+| mv_vane_rotor | 208.0 | 39.5 | 47.2 | 41 | 33 | ok |
 | tpu_mv_lid_gasket | 66.0 | 67.8 | 0.8 | 1 | 0 | ok |
 
-Overhang on `mv_mag_cap` is the flat top of the groove's teardrop roof and the floor round the screw-head bore, both short bridges.
+Overhang on `mv_mag_cap` is the flat top of the groove's teardrop roof, a short bridge.
 
 ## Sensor stack
 
@@ -29,25 +27,28 @@ Heights above the underside of the housing floor.
 |---|---|
 | housing rim | 27.00 |
 | lid underside | 27.80 |
-| shaft screw head, bottom | 21.60 |
-| magnet face | 16.40 |
+| magnet cap, top (its lip is above) | 26.80 |
+| axle, bottom end | 21.80 |
+| magnet face | 14.60 |
 
 | air gap | carrier height | chip top | board top | field at the Hall plate |
 |---|---|---|---|---|
-| 1.5 mm | 11.45 mm | 14.90 | 13.45 | 52 mT (use the 80 mT range) |
-| 2.5 mm | 10.45 mm | 13.90 | 12.45 | 39 mT (use the 80 mT range) |
-| 3.5 mm | 9.45 mm | 12.90 | 11.45 | 30 mT (within the 40 mT range) |
+| 1.5 mm | 9.65 mm | 13.10 | 11.65 | 52 mT (use the 80 mT range) |
+| 2.5 mm | 8.65 mm | 12.10 | 10.65 | 39 mT (use the 80 mT range) |
+| 3.5 mm | 7.65 mm | 11.10 | 9.65 | 30 mT (within the 40 mT range) |
 
-The field is the bare-rod estimate (4 x 10 mm, 1.43 T remanence, Hall plate 0.65 mm under the package top). The steel screw head above the rod changes it; the bench measures the real figure. Modelled centring error for a chip 0.5 mm off the axis is under 0.5 deg at every gap.
+The field is the bare-rod estimate (4 x 10 mm, 1.43 T remanence, Hall plate 0.65 mm under the package top). The axle's end, 3.0 mm above the rod, changes it a little if the axle is steel; the bench measures the real figure. Modelled centring error for a chip 0.5 mm off the axis is under 0.5 deg at every gap.
 
 ## Vane balance
 
-Rotor 40 g solid, centre of gravity 22.7 mm tailward. Roughly 15 g of ballast in the nose slot balances it (solid-part figure; weigh the real print).
+Rotor 41 g solid, centre of gravity 22.3 mm tailward. Roughly 15 g of ballast in the nose slot balances it (solid-part figure; weigh the real print).
 
 ## Bought-in parts
 
 - 2 x 5 x 16 x 5 bearings (the station's `brg_*`)
-- 1 x M5 x 40 socket-head cap screw, part-threaded, **A2 stainless**, and an M5 nut
+- 1 x 5 mm rod, 34.0 mm long, as the axle: SS202 hard-chromed (Invento), or EN31 if that measures loose. Cut square, deburr
+- Loctite 641 (bearing retainer) for both inner races; epoxy for the magnet cap
+- 1 x M3 x 10 grub screw and 1 more M3 heat-set insert, in the rotor hub
 - 1 x 4 mm dia x 10 mm N52 rod magnet, poles on the ends (Magneticks "4 x 10mm")
 - 1 x 7Semi TMAG5273 breakout (Evelta BO-10158), or a bare TMAG5273**A1**QDBVR
 - 1 x PG7 gland, 3 x M3 x 6 heat-set inserts, 3 x M3 x 8 screws

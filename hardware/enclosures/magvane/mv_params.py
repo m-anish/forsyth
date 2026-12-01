@@ -48,12 +48,25 @@ rod_d = 4.0
 rod_l = 10.0
 rod_br = 1.43            # remanence, tesla (N52 ~1.42-1.47); only feeds the field estimate
 mag_fit = 0.15           # added to the groove: push in, then a drop of CA or epoxy
-cap_wall = 1.6           # round the screw head
+cap_wall = 1.6           # round the axle bore
 cap_end = 1.0            # closes the groove's ends, so the rod cannot slide out sideways
-cap_floor = 1.0          # plastic between the rod and the screw head: the steel head
-                         # pulls flux away from the chip, and distance weakens that
-cap_fit = 0.05           # added to the screw head diameter: slide on, glue
-cap_short = 0.6          # cap stops this far below the head's top, clear of the shim
+
+# ---------------------------------------------------------------- axle ---
+# A plain 5 mm rod, not a screw (2026-12-01). Both bearings' inner races are bonded to
+# it with Loctite 641, so nothing clamps the stack: no spacer, no shim, no screw head,
+# and no play set by how hard a nut was turned. The rotor grips the top with a grub
+# screw; the magnet cap is glued on the bottom. Ordered: SS202 hard-chromed 5 mm
+# (inventosales, nearly non-magnetic) for this vane; EN31 if the SS one measures loose.
+# Called "axle" here so it is not confused with the rod magnet.
+axle_d = 5.0
+axle_in_cap = 5.0        # how far the axle goes into the magnet cap
+axle_gap_mag = 3.0       # plastic between the axle's end and the magnet: keeps a steel
+                         # axle from bending the field much (SS202 barely does)
+axle_in_hub = 10.0       # how far it goes into the rotor hub, above the tower top
+axle_fit_cap = 0.15      # cap bore over the axle: slide on, epoxy
+axle_fit_hub = 0.2       # rotor bore over the axle: slides, the grub screw holds it
+grub_up = 4.5            # grub screw's centre above the rotor's cavity ceiling
+grub_l = 10.0            # M3 grub (set) screw length; the insert is the station's M3 x 6
 
 # ------------------------------------------------------------ air gaps ---
 # One carrier is printed per value: the experiment is how angle error and field
@@ -96,18 +109,20 @@ def _derive():
     g["lid_r"] = r_out + 2.0
     g["gland_z"] = S.wind_floor + 1.0 + S.gland_nut_r
     g["gland_pad_w"] = S.gland_nut_r + 2.0
-    # the stack under the lid, measured down from its underside
+    # the stack under the lid, measured down from its underside. The cap's top lip
+    # (race_od, lip_h) butts the lower inner race, which is what sets the magnet height.
     g["groove_h"] = rod_d + mag_fit + 0.05                  # cap bottom to the groove's roof
-    g["cap_od"] = max(S.shaft_head_d + 2 * cap_wall, rod_l + mag_fit + 2 * cap_end)
-    g["cap_h"] = groove_h + cap_floor + S.shaft_head_h - cap_short
-    g["drop_to_head"] = S.shim_h + S.shaft_head_h          # lid underside to head bottom
-    g["drop_to_mag"] = drop_to_head + cap_floor + groove_h  # ... to the rod's underside
+    g["cap_od"] = max(axle_d + axle_fit_cap + 2 * cap_wall, rod_l + mag_fit + 2 * cap_end)
+    g["cap_h"] = groove_h + axle_gap_mag + axle_in_cap      # cap body, without the lip
+    g["drop_to_mag"] = S.lip_h + cap_h                     # lid underside to the rod's underside
+    g["axle_len"] = axle_in_cap + S.lip_h + S.tower_h + axle_in_hub
     above_board = brk_chip_h + max(air_gaps) + drop_to_mag
     need_stack = S.wind_floor + min_carrier_h + above_board - S.wind_gasket_t
     need_gland = gland_z + gland_pad_w
     g["body_h"] = round(max(need_stack, need_gland) + 0.05, 1)
     g["z_lid"] = body_h + S.wind_gasket_t                  # underside of the lid
-    g["z_head"] = z_lid - drop_to_head
+    g["z_cap_top"] = z_lid - S.lip_h                       # cap body top (its lip is above)
+    g["z_axle"] = z_cap_top - axle_in_cap                  # axle's bottom end
     g["z_mag"] = z_lid - drop_to_mag                       # magnet face (cap bottom)
     g["flat_y"] = mv_r_in - gland_keepout                  # carrier's flat, gland side
     g["tick_r0"] = S.vane_flange_r + pointer_len + 0.4
@@ -175,6 +190,11 @@ def validate():
     need(S.vane_tail - S.vane_fin_len >= ear_r + S.wind_ear_d / 2 + 6.0,
          "vane fin would strike the lid ears")
     need(rod_d + 2.0 <= cap_od, "rod is too fat for the cap")
+    need(S.race_od < S.brg_od - 0.2 * (S.brg_od - S.brg_id) - 0.5,
+         "cap lip would touch the bearing's outer race")
+    need(axle_d == S.brg_id, "the axle must match the bearing bore")
+    need(axle_in_hub >= grub_up + S.lip_h + S.m3_insert_d / 2 + 1.5,
+         "axle stops short of the grub screw; raise axle_in_hub")
     need(cap_od / 2 + 2.0 <= mv_r_in, "magnet cap would rub the cavity wall")
     need(min(air_gaps) > 0.5, "an air gap under 0.5 mm leaves nothing for wobble")
     return problems

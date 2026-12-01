@@ -137,8 +137,9 @@ def main():
 
     placed = magvane.place(parts)
     ref = magvane.reference()
-    solid_refs = [r for r in ref if not r[0].startswith(("bearing", "shaft"))]
-    checked = placed + solid_refs + [r for r in ref if r[0] == "shaft_head"]
+    # bearings are left out: the axle and the rotor lip touch them by design
+    solid_refs = [r for r in ref if not r[0].startswith("bearing")]
+    checked = placed + solid_refs
     clashes = []
     for i in range(len(checked)):
         for j in range(i + 1, len(checked)):
@@ -199,12 +200,13 @@ def main():
             f.write("| %s | %.1f | %.1f | %.1f | %.0f | %.0f | %s |\n"
                     % (name, bb.XLength, bb.YLength, bb.ZLength, vol * dens, oh,
                        "; ".join(notes) or "ok"))
-        f.write("\nOverhang on `mv_mag_cap` is the flat top of the groove's teardrop roof "
-                "and the floor round the screw-head bore, both short bridges.\n\n")
+        f.write("\nOverhang on `mv_mag_cap` is the flat top of the groove's teardrop roof, "
+                "a short bridge.\n\n")
         f.write("## Sensor stack\n\nHeights above the underside of the housing floor.\n\n")
         f.write("| level | z (mm) |\n|---|---|\n")
         f.write("| housing rim | %.2f |\n| lid underside | %.2f |\n" % (M.body_h, M.z_lid))
-        f.write("| shaft screw head, bottom | %.2f |\n| magnet face | %.2f |\n" % (M.z_head, M.z_mag))
+        f.write("| magnet cap, top (its lip is above) | %.2f |\n| axle, bottom end | %.2f |\n"
+                "| magnet face | %.2f |\n" % (M.z_cap_top, M.z_axle, M.z_mag))
         f.write("\n| air gap | carrier height | chip top | board top | field at the Hall plate |\n"
                 "|---|---|---|---|---|\n")
         for g in M.air_gaps:
@@ -214,16 +216,20 @@ def main():
             f.write("| %.1f mm | %.2f mm | %.2f | %.2f | %.0f mT (%s) |\n"
                     % (g, M.carrier_h(g), M.chip_top(g), M.board_top(g), b, rng))
         f.write("\nThe field is the bare-rod estimate (%g x %g mm, %.2f T remanence, Hall "
-                "plate %.2f mm under the package top). The steel screw head above the rod "
-                "changes it; the bench measures the real figure. Modelled centring error "
+                "plate %.2f mm under the package top). The axle's end, %.1f mm above the rod, "
+                "changes it a little if the axle is steel; the bench measures the real figure. "
+                "Modelled centring error "
                 "for a chip 0.5 mm off the axis is under 0.5 deg at every gap.\n\n"
-                % (M.rod_d, M.rod_l, M.rod_br, M.tmag_die_depth))
+                % (M.rod_d, M.rod_l, M.rod_br, M.tmag_die_depth, M.axle_gap_mag))
         f.write("## Vane balance\n\nRotor %.0f g solid, centre of gravity %.1f mm tailward. "
                 "Roughly %.0f g of ballast in the nose slot balances it (solid-part figure; "
                 "weigh the real print).\n\n" % (mass, cg.x, ballast))
         f.write("## Bought-in parts\n\n")
         f.write("- 2 x %g x %g x %g bearings (the station's `brg_*`)\n" % (S.brg_id, S.brg_od, S.brg_w))
-        f.write("- 1 x M5 x %g socket-head cap screw, part-threaded, **A2 stainless**, and an M5 nut\n" % S.shaft_len)
+        f.write("- 1 x %g mm rod, %.1f mm long, as the axle: SS202 hard-chromed (Invento), or EN31 "
+                "if that measures loose. Cut square, deburr\n" % (M.axle_d, M.axle_len))
+        f.write("- Loctite 641 (bearing retainer) for both inner races; epoxy for the magnet cap\n")
+        f.write("- 1 x M3 x %g grub screw and 1 more M3 heat-set insert, in the rotor hub\n" % M.grub_l)
         f.write("- 1 x %g mm dia x %g mm N52 rod magnet, poles on the ends (Magneticks \"4 x 10mm\")\n"
                 % (M.rod_d, M.rod_l))
         f.write("- 1 x 7Semi TMAG5273 breakout (Evelta BO-10158), or a bare TMAG5273**A1**QDBVR\n")
