@@ -31,6 +31,12 @@ const Widgets = (() => {
     return stationsInflight;
   }
   function invalidate() { stationsCache = null; }
+  /* Hand the widgets a list the page has just fetched itself. The station page
+     refreshes /stations every minute for its own panels but never invalidated
+     this cache, so its air-quality card kept the PM reading from when the tab
+     was opened — and two hours later announced "no current reading, measured
+     2 d ago" beside a header showing a reading from a minute ago. */
+  function prime(list) { stationsCache = list; }
 
   /* Resolve the station a widget should show. config.station may be a slug, ''
      (first station), or the '@here' sentinel — which follows the reader's active
@@ -802,5 +808,5 @@ const Widgets = (() => {
                  sizeToContent: true },
   };
 
-  return { REGISTRY, stations, invalidate, destroyInstance };
+  return { REGISTRY, stations, invalidate, prime, destroyInstance };
 })();

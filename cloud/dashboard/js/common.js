@@ -35,9 +35,22 @@ if ('serviceWorker' in navigator) {
   }
 }
 
+/* Has this page had a live API answer yet? The service worker answers a
+   failed /api/ fetch with its saved copy, tagged (sw.js). On a cold load with
+   no connection that copy is all there is, and it is shown with its age. But
+   once the page has rendered live data, the copy is older than what is
+   already on screen, so it is treated as the failure it is and each page's
+   own failure handling keeps the newer reading, marked as not updating. */
+let apiLive = false;
+
 async function getJSON(path) {
   const r = await fetch(API + path);
   if (!r.ok) throw new Error(`${path} → ${r.status}`);
+  if (r.headers.get('X-Forsyth-Offline-Copy')) {
+    if (apiLive) throw new Error(`${path} → offline (saved copy refused)`);
+  } else {
+    apiLive = true;
+  }
   return r.json();
 }
 

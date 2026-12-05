@@ -61,7 +61,10 @@ document.addEventListener('keydown', e => {
    rejection still propagates so tick() marks the page "not updating". */
 async function refreshNow() {
   let err = null;
-  try { S.stations = (await getJSON('/stations')).stations; }
+  try {
+    S.stations = (await getJSON('/stations')).stations;
+    Widgets.prime(S.stations);   /* the AQI card and rose read Widgets' copy */
+  }
   catch (e) { err = e; }
   if (S.stations) renderNow(S.stations);
   if (err) throw err;
@@ -478,8 +481,12 @@ async function tick(fns, label) {
   else markStale(false);
 }
 
+/* The widgets render AFTER refreshNow, not beside it: run in parallel they
+   read the station list before the new one had landed, a minute behind at
+   best. */
 const minuteWork = () => tick(
-  [refreshNow, refreshPressureTrend, renderWidgets, () => refreshBanner(slug)], 'minute refresh');
+  [() => refreshNow().finally(renderWidgets), refreshPressureTrend,
+   () => refreshBanner(slug)], 'minute refresh');
 const slowWork = () => tick(
   [drawCharts, refreshCamera, refreshForecast], 'five-minute refresh');
 

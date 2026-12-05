@@ -11,7 +11,7 @@
    next visit rather than whenever a year-long immutable cache expires; v3
    itself dropped v2, whose navigation fallback could answer any page with the
    homepage — see the fetch handler below. */
-const CACHE = 'forsyth-v82';
+const CACHE = 'forsyth-v83';
 
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -25,17 +25,31 @@ self.addEventListener('activate', e => {
   })());
 });
 
-async function networkFirst(req, fallbackUrl) {
+async function networkFirst(req, fallbackUrl, tagCopy = false) {
   const c = await caches.open(CACHE);
   try {
     const res = await fetch(req);
     if (res.ok) c.put(req, res.clone());
     return res;
   } catch {
-    return (await c.match(req)) ||
+    const hit = await c.match(req);
+    if (hit && tagCopy) return tagged(hit);
+    return hit ||
            (fallbackUrl && await c.match(fallbackUrl)) ||
            Response.error();
   }
+}
+
+/* An API answer from the cache says so. The copy is whatever the LAST visit
+   fetched, which can be days old, and handed back untagged it looked to the
+   page like a fresh success: a laptop waking before its Wi-Fi did would swap
+   a minute-old reading for one from two days ago, and the air-quality card
+   then withheld its index as stale while there was current data a few
+   seconds away. Tagged, the page can tell (getJSON in js/common.js). */
+function tagged(res) {
+  const h = new Headers(res.headers);
+  h.set('X-Forsyth-Offline-Copy', '1');
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
 }
 
 async function staleWhileRevalidate(req) {
@@ -61,7 +75,7 @@ self.addEventListener('fetch', e => {
     const isShell = url.pathname === '/' || url.pathname === '/board.html';
     e.respondWith(networkFirst(e.request, isShell ? '/' : null));
   } else if (url.pathname.startsWith('/api/')) {
-    e.respondWith(networkFirst(e.request));              /* offline = last-known */
+    e.respondWith(networkFirst(e.request, null, true));  /* offline = last-known, tagged */
   } else {
     e.respondWith(staleWhileRevalidate(e.request));      /* versioned statics    */
   }
