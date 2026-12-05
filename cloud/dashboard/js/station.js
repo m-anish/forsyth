@@ -28,7 +28,7 @@ function renderStnav(stations) {
   if (!nav) return;
   const i = stations.findIndex(x => x.slug === slug);
   if (i < 0 || stations.length < 2) {
-    nav.innerHTML = '<a class="sn-all" href="/">← all stations</a>';
+    nav.innerHTML = '<a class="sn-all" href="map.html">← all stations</a>';
     return;
   }
   const prev = stations[(i - 1 + stations.length) % stations.length];
@@ -40,7 +40,7 @@ function renderStnav(stations) {
       ${stations.map(x => `<option value="${x.slug}" ${x.slug === slug ? 'selected' : ''}>${x.name}</option>`).join('')}
     </select>
     <a class="sn-arrow" href="station.html?slug=${next.slug}" title="${next.name}">→</a>
-    <a class="sn-all" href="/">all stations</a>`;
+    <a class="sn-all" href="map.html">all stations</a>`;
   nav.querySelector('#sn-sel').addEventListener('change', e => {
     location.href = `station.html?slug=${e.target.value}`;
   });
