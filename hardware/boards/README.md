@@ -34,6 +34,17 @@ rebuilds every bring-up PDF):
   narrow mode where sending them works), the window and heater that decide image quality,
   and a ranked, sceptical account of what sky imagery is worth to a forecast.
 
+- [board-c-eye-lte.md](board-c-eye-lte.md) — **C rev 0, the eye with LTE** (design started
+  2026-12-01, todo #36): ESP32-S3 + OV5640 with manual exposure (metered by the sensor itself,
+  no separate light meter) + EG800AK, deep sleep between batched uploads, ~58 mAh/day, 2020
+  mount, powered from Board A or its own LiFePO4 cell.
+
+- [ultrasonic-wind-proposal.md](ultrasonic-wind-proposal.md) — **funding proposal**, parked
+  until someone funds it: a no-moving-parts wind sensor (TDC1000 + TDC7200 + ATtiny3226,
+  four sealed 40 kHz probes over a printed reflector) on the I2C bus. Three stage-gated
+  asks (~$190–215 in parts and shipping + duty), signal budget, datasheet gotchas, bench plan, and the
+  unordered LCSC cart. Todo #35.
+
 (The rain gauge is a bare reed switch and has no PCB.)
 
 **Workflow:** these sheets are the source of truth for *intent*; the KiCad projects are
